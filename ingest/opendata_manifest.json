@@ -1,0 +1,132 @@
+{
+ "files": {
+  "data/aggregates/acb_drivesaggregates_20252026.csv": {
+   "size": 162072
+  },
+  "data/aggregates/acb_picksaggregates_20252026.csv": {
+   "size": 839870
+  },
+  "data/aggregates/acb_shotsaggregates_20252026.csv": {
+   "size": 601318
+  },
+  "data/matches.json": {
+   "size": 4324
+  },
+  "data/matches/114086/114086_dynamic_events.json": {
+   "size": 3345025
+  },
+  "data/matches/114086/114086_game_data.json": {
+   "size": 2168
+  },
+  "data/matches/114086/114086_tracking_data.jsonl.gz": {
+   "lfs_sha256": "df4043c143a6f7e3996089d4e20f19b25608a90b40f9a449d927dce89b0da846",
+   "lfs_size": 39842015,
+   "size": 133
+  },
+  "data/matches/114099/114099_dynamic_events.json": {
+   "size": 3392618
+  },
+  "data/matches/114099/114099_game_data.json": {
+   "size": 2225
+  },
+  "data/matches/114099/114099_tracking_data.jsonl.gz": {
+   "lfs_sha256": "1e4af3c2ea8f56f80a2b4adb56ffcf5abc479145c7dec55ebd7ebda652a2cc38",
+   "lfs_size": 33060109,
+   "size": 133
+  },
+  "data/matches/114169/114169_dynamic_events.json": {
+   "size": 3459130
+  },
+  "data/matches/114169/114169_game_data.json": {
+   "size": 2098
+  },
+  "data/matches/114169/114169_tracking_data.jsonl.gz": {
+   "lfs_sha256": "0b9f028febc7f7d46e7bd3d2bffa10c50ad85abbf0dd2a7937d5f32895e685f0",
+   "lfs_size": 45580755,
+   "size": 133
+  },
+  "data/matches/114234/114234_dynamic_events.json": {
+   "size": 3465154
+  },
+  "data/matches/114234/114234_game_data.json": {
+   "size": 2130
+  },
+  "data/matches/114234/114234_tracking_data.jsonl.gz": {
+   "lfs_sha256": "988b8a2ca3a8cc9c1c2a2838ab9a2d8d1add64cafd1113f0c63d2439f5164690",
+   "lfs_size": 31697559,
+   "size": 133
+  },
+  "data/matches/114243/114243_dynamic_events.json": {
+   "size": 3526294
+  },
+  "data/matches/114243/114243_game_data.json": {
+   "size": 2253
+  },
+  "data/matches/114243/114243_tracking_data.jsonl.gz": {
+   "lfs_sha256": "a150110f57c365940ae1da32243cf924628c443ea16a85336c8cc4a674e05c0e",
+   "lfs_size": 33707974,
+   "size": 133
+  },
+  "data/matches/178442/178442_dynamic_events.json": {
+   "size": 3572420
+  },
+  "data/matches/178442/178442_game_data.json": {
+   "size": 2271
+  },
+  "data/matches/178442/178442_tracking_data.jsonl.gz": {
+   "lfs_sha256": "03ed31f1f76eaaad39eefec90b7eb2ca6234fa3a20ee0bcf3279d12ab6f7cc09",
+   "lfs_size": 39067647,
+   "size": 133
+  },
+  "data/matches/179612/179612_dynamic_events.json": {
+   "size": 3414961
+  },
+  "data/matches/179612/179612_game_data.json": {
+   "size": 2221
+  },
+  "data/matches/179612/179612_tracking_data.jsonl.gz": {
+   "lfs_sha256": "9681027e1306a2e5d6a6b80459ea2fc0816f455e5b65508c8ba9f32cc85024b8",
+   "lfs_size": 36191342,
+   "size": 133
+  },
+  "data/matches/184439/184439_dynamic_events.json": {
+   "size": 3341994
+  },
+  "data/matches/184439/184439_game_data.json": {
+   "size": 2260
+  },
+  "data/matches/184439/184439_tracking_data.jsonl.gz": {
+   "lfs_sha256": "a602b5c53d05eaebdb9e358945b8a92c42fb9fdc3e090f687b79224fa4d49bc1",
+   "lfs_size": 33809782,
+   "size": 133
+  },
+  "data/matches/188630/188630_dynamic_events.json": {
+   "size": 3183718
+  },
+  "data/matches/188630/188630_game_data.json": {
+   "size": 2260
+  },
+  "data/matches/188630/188630_tracking_data.jsonl.gz": {
+   "lfs_sha256": "1a289ff627f8985f3f54021fc6e3ad5b97c11e7b5e85bbd1d1a0842b9d1a17c6",
+   "lfs_size": 31869680,
+   "size": 133
+  },
+  "data/matches/191313/191313_dynamic_events.json": {
+   "size": 3282745
+  },
+  "data/matches/191313/191313_game_data.json": {
+   "size": 2294
+  },
+  "data/matches/191313/191313_tracking_data.jsonl.gz": {
+   "lfs_sha256": "a1c7cc6b5070686a8c5254a4a89627d289680c9f103bbe469b850f24a0742883",
+   "lfs_size": 35898393,
+   "size": 133
+  },
+  "data/player_id_aliases.csv": {
+   "size": 1062
+  }
+ },
+ "owner": "SkillCorner",
+ "ref": "4bbed2e35e8fdd2cf083e8c8b280b3e5381a2c66",
+ "repo": "opendata-basketball"
+}

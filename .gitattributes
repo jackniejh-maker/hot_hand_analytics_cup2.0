@@ -1,0 +1,4 @@
+# SCENARIO_SPEC.md is hashed byte for byte (scenarios.spec.spec_hash); keep its LF endings.
+docs/SCENARIO_SPEC.md -text
+output/scenarios/SCENARIO_SPEC.md -text
+output/scenarios/sensitivities/**/SCENARIO_SPEC.md -text
