@@ -91,10 +91,10 @@ def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str) -> str:
 
 
 GRAVITY_ROWS = [
-    ("stage47.gravity_all.z_q", "Extra defensive attention (gravity)", "Defence"),
-    ("stage47.help_gravity_offball.z_q", "Help defence toward the hot player", "Defence"),
-    ("stage47.any_pass_received", "Hot player receives a pass", "Shooter"),
-    ("stage47.receiver_choice_all_sets", "Passer picks the hot player", "Shooter"),
+    ("stage47.gravity_all.z_q", "Extra defensive attention (gravity)*", "Defence"),
+    ("stage47.help_gravity_offball.z_q", "Help defence toward the hot player*", "Defence"),
+    ("stage47.any_pass_received", "Hot player receives a pass*", "Shooter"),
+    ("stage47.receiver_choice_all_sets", "Passer picks the hot player*", "Shooter"),
 ]
 
 
@@ -135,7 +135,7 @@ def estimates_vs_detectable(summary: pd.DataFrame, mde: pd.DataFrame, coach: dic
         rows.append(dict(label=label, family=fam, z=est / sd, lo=lo / sd, hi=hi / sd,
                          mde=float(mde_model) / sd, reached=reached))
     if coach:
-        rows.insert(3, dict(label="Coach tool: defender distance at the catch", family="Defence",
+        rows.insert(3, dict(label="Coach tool: defender distance at the catch*", family="Defence",
                             z=coach["estimate"] / coach["null_sd"], lo=coach["lo"] / coach["null_sd"],
                             hi=coach["hi"] / coach["null_sd"], mde=coach["mde"] / coach["null_sd"], reached=True))
     rows[8:8] = _gravity_rows(gravity_mde)
@@ -154,13 +154,13 @@ def estimates_vs_detectable(summary: pd.DataFrame, mde: pd.DataFrame, coach: dic
     ax.axvline(0, color=MUTED, lw=0.8)
     ax.set_yticks(yy)
     ax.set_yticklabels(df.label, fontsize=8.5)
-    ax.set_xlabel("Effect in null SDs (dot: estimate; line: 95% interval)")
+    ax.set_xlabel("Effect in null SDs (dot: estimate; line: 95% null-based interval)")
     ax.set_xlim(-XLIM, XLIM)
     fig.suptitle("No estimate reaches the size ten games detect reliably",
                  x=0.02, ha="left", fontsize=11, color=INK)
     fig.text(0.02, 0.01, "Grey: smallest effect detected 80% of the time (Holm-adjusted within its family). "
                          "Hatched: never reached in the simulated range.\nBlue: defence; black: shooter or teammates. "
-                         "*Exploratory. Make-rate interval is \u00b11.96 null SD.", fontsize=7.5, color=MUTED,
+                         "*Exploratory; unstarred rows are confirmatory. Every interval is the estimate \u00b11.96 null SD.", fontsize=7.5, color=MUTED,
              ha="left", va="bottom")
     _style(ax)
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))

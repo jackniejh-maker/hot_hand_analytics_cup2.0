@@ -8,7 +8,7 @@ seed of an existing cell.
 Detection criteria (both are reported for every test)
 -----------------------------------------------------
 ``unadjusted``
-    Directional one-sided permutation p <= 0.05 (Stages 4.6 and 4.8), or the
+    Directional one-sided permutation p <= 0.05 (scenario and shot-selection tests), or the
     two-sided rank p <= 0.05 for the make-vs-miss stage primary test, which is two-sided.
 ``component Holm`` (headline)
     Scenario stage: Holm over the *directional* primary components (``increase`` /
@@ -1517,7 +1517,7 @@ def readme_table(mde_table: pd.DataFrame) -> str:
     cols = ["test_id", "observed_effect_model", "observed_ci_low_model", "observed_ci_high_model",
             "mde_family_80_natural", "mde_unadjusted_80_natural", "natural_unit", "identifiable"]
     rows = mde_table[mde_table["identifiable"].astype(str) != "" ][cols] if len(mde_table) else mde_table
-    lines = ["| Test | Observed (model scale) | 95% CI | MDE, Holm | MDE, unadjusted | Unit | Identifiable |",
+    lines = ["| Test | Observed (model scale) | 95% null-based interval | MDE, Holm | MDE, unadjusted | Unit | Identifiable |",
              "|---|---|---|---|---|---|---|"]
 
     def fmt(value: Any) -> str:

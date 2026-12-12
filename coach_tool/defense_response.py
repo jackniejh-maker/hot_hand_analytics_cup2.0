@@ -298,7 +298,7 @@ def summarize_for_coaches(league: pd.Series, metric: Metric, rule: str) -> str:
     text = (
         f"Across {league['n_player_games']} player-games, when a player had {who}, "
         f"the {metric.label.lower()} was {change} than in his other possessions of the same game "
-        f"(95% interval {lo:+.2f} to {hi:+.2f} {metric.unit}, permutation p = {league['p_value']:.3f}). "
+        f"(95% null-based interval {lo:+.2f} to {hi:+.2f} {metric.unit}, permutation p = {league['p_value']:.3f}). "
     )
     if league["p_value"] <= 0.05:
         text += "That is a detectable response at the 5% level."

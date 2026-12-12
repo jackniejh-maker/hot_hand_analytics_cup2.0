@@ -19,7 +19,7 @@ SIGNAL = "#c2410c"
 
 
 def response_forest(table: pd.DataFrame, league: pd.Series, metric: Metric, title: str):
-    """One row per defense: hot-minus-not-hot estimate with its 95% interval.
+    """One row per defense: hot-minus-not-hot estimate with its 95% null-based interval (estimate +/- 1.96 null SD).
 
     The grey band marks changes smaller than the practical threshold, so a reader
     sees at a glance whether an interval could even rule a useful response in or out.

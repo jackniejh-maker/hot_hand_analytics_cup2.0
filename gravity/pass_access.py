@@ -455,7 +455,7 @@ def write_pass_access_report(
         "",
         "## Estimates",
         "",
-        "| Model | Rows / sets | Ratio per 1 SD hotness (permutation-corrected) | 95% null interval | Two-sided permutation p |",
+        "| Model | Rows / sets | Ratio per 1 SD hotness (permutation-corrected) | 95% null-based interval | Two-sided permutation p |",
         "|---|---:|---:|---:|---:|",
     ]
     for _, row in estimates.iterrows():

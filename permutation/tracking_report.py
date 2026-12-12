@@ -101,7 +101,7 @@ def write_tracking_report(
         "",
         f"## Prior make-streak estimates (per 1 SD, baseline tracking specification)",
         "",
-        "| Panel | Outcome | N | Observed | Null mean | Corrected estimate (95% CI) | Scale | Permutation p | BH q |",
+        "| Panel | Outcome | N | Observed | Null mean | Corrected estimate (95% null-based interval) | Scale | Permutation p | BH q |",
         "|---|---|---:|---:|---:|---:|---|---:|---:|",
     ]
     for _, outcomes in SECTIONS:

@@ -555,7 +555,7 @@ def validate_specification(
 # Measure registry (design "Measure registry (every pre-registered outcome)")
 # --------------------------------------------------------------------------
 MEASURE_REGISTRY: Mapping[str, Measure] = _index((
-    # shot panel: one row per Stage 4 field-goal attempt
+    # shot panel: one row per field-goal attempt in the hotness dataset
     Measure(
         "p_primary", "shot", "gaussian", SHOT_CONTROLS, SHOT_FACTORS,
         description="Expected-make probability of the shot (frozen Stage 3 model, "

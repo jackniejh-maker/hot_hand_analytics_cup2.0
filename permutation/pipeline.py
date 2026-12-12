@@ -85,7 +85,7 @@ def plot_primary(estimates: pd.DataFrame, path: str) -> None:
         ax.grid(axis="x", alpha=0.3)
     fig.suptitle(
         "Permutation stage: shot-level associations per 1 SD higher prior make streak\n"
-        "bias-corrected (observed minus permutation-null mean); 95% interval from the permutation null SD"
+        "bias-corrected (observed minus permutation-null mean); 95% null-based interval (estimate +/- 1.96 null SD)"
     )
     fig.tight_layout()
     fig.savefig(path, dpi=150)
@@ -160,7 +160,7 @@ def write_report(estimates: pd.DataFrame, status: Dict, output_dir: str) -> None
         "",
         f"## Primary hotness measure: {PRIMARY_EXPOSURE} (baseline specification)",
         "",
-        "| Outcome | N | Observed | Null mean (bias) | Corrected estimate (95% CI) | Scale | Permutation p | BH q |",
+        "| Outcome | N | Observed | Null mean (bias) | Corrected estimate (95% null-based interval) | Scale | Permutation p | BH q |",
         "|---|---:|---:|---:|---:|---|---:|---:|",
     ])
     for _, row in primary.iterrows():

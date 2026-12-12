@@ -3,7 +3,7 @@
     python -m coach_tool.report --metric catch_defender_ft --rule streak2 --permutations 999
 
 Writes a Markdown report, a CSV of every defense and a figure to ``--out``.
-Run the pipeline first (Stages 1, 3, 4 and the permutation stage tracking panel).
+Run the pipeline first (the ingest, expected-make and hotness stages and the permutation tracking panel).
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def run(metric_key: str, rule: str, n_permutations: int, seed: int, out_dir: str
         "",
         "Verdict counts: " + ", ".join(f"{k}: {v}" for k, v in counts.items()) + ".",
         "",
-        "| Unit | Moments (hot) | Estimate | 95% interval | p | Holm p | Detectable change | Reading |",
+        "| Unit | Moments (hot) | Estimate | 95% null-based interval | p | Holm p | Detectable change | Reading |",
         "|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for _, r in table.iterrows():

@@ -329,7 +329,7 @@ def write_shot_selection_report(
         "",
         "## Selection and within-type estimates",
         "",
-        "| Model | Rows | Effect per SD hotness (permutation-corrected) | 95% null interval | Rank-based two-sided permutation p |",
+        "| Model | Rows | Effect per SD hotness (permutation-corrected) | 95% null-based interval | Rank-based two-sided permutation p |",
         "|---|---:|---:|---:|---:|",
     ]
     for _, row in estimates.iterrows():

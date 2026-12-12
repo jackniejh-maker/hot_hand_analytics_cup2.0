@@ -113,7 +113,7 @@ with tab_react:
     st.subheader("League-wide")
     c1, c2, c3 = st.columns(3)
     c1.metric("Hot minus not hot", f"{league['estimate']:+.2f} {metric.unit}")
-    c2.metric("95% interval", f"[{league['ci95_low']:+.1f}, {league['ci95_high']:+.1f}]")
+    c2.metric("95% null-based interval", f"[{league['ci95_low']:+.1f}, {league['ci95_high']:+.1f}]")
     c3.metric("Detectable change (80% power)", f"{league['mde_80']:.2f} {metric.unit}")
     st.write(summarize_for_coaches(league, metric, rule))
 

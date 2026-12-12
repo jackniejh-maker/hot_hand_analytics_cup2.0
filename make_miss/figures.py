@@ -17,7 +17,7 @@ def _hist_with_observed(null_draws, observed, title, xlabel, out_path, p_value=N
     ax.hist(null_draws, bins=60, color="#bbbbbb", edgecolor="white", density=True)
     ax.axvline(observed, color="#bb2c2c", lw=2, label=f"Observed = {observed:.4f}")
     lo, hi = np.percentile(null_draws, [2.5, 97.5])
-    ax.axvline(lo, color="#2c6fbb", lw=1, ls="--", label="Null 95% interval")
+    ax.axvline(lo, color="#2c6fbb", lw=1, ls="--", label="95% null interval")
     ax.axvline(hi, color="#2c6fbb", lw=1, ls="--")
     title_full = title if p_value is None else f"{title}\n(empirical two-sided p = {p_value:.4f})"
     ax.set_title(title_full)

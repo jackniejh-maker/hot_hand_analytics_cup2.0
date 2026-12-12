@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hot-hand-acb"
+version = "1.0.0"
+description = "Hot hand in ACB 2025-26: permutation tests, power study and a coach tool on SkillCorner data"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Jack Nie" }]
+# The ranges below are minimums, not a tested matrix. The submitted results
+# were produced and tested on Python 3.14 with requirements.lock.txt.
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "threadpoolctl>=3.1",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.40"]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = [
+    "ingest", "expected_make", "hotness", "permutation", "scenarios",
+    "gravity", "selection", "make_miss", "power", "coach_tool",
+]
+
+[tool.setuptools.package-data]
+ingest = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "coach_tool/tests"]

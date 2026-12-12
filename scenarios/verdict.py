@@ -14,8 +14,7 @@ not_lower     ``p_noninferiority`` ``p_decrease``        ``p_noninferiority > 0.
 not_higher    ``p_nonsuperiority`` ``p_increase``        ``p_nonsuperiority > 0.05``
 ============  ===================  ====================  ==========================
 
-* A component passes exactly when its support p is at most :data:`ALPHA`
- .
+* A component passes exactly when its support p is at most :data:`ALPHA`.
 * A component whose ``ContrastResult.status`` is anything other than
   ``"ok"`` is insufficient: support p = contradiction p = 1 and it does not
   pass. Primary insufficient components stay in both Holm

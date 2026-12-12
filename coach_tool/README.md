@@ -62,7 +62,7 @@ distance at the catch, hot = 2+ straight makes, 199 permutations per run):
 ## What it shows on the ten provided games
 
 League-wide, defenders at the catch were 0.10 ft farther from players who had
-made their last two (95% interval -0.42 to +0.61 ft, p = 0.74); a 0.73 ft
+made their last two (95% null-based interval -0.42 to +0.61 ft, p = 0.74); a 0.73 ft
 change would have been detected. Every single defense reads *Too little data to
 tell*: one or two games per team cannot separate a reaction from noise. The
 tool is built for a full season of tracking, where the same code gives

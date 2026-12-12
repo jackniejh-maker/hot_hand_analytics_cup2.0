@@ -1,7 +1,7 @@
 """Integrated plots for shot-level and tracking-enabled permutation stage results.
 
 Every estimate shown is bias-corrected (observed minus the within-player-game
-permutation null mean) with a 95% interval from the null SD; q is the BH
+permutation null mean) with a 95% null-based interval (estimate +/- 1.96 null SD); q is the BH
 adjustment of the permutation p-value across the six hotness measures.
 """
 from __future__ import annotations
@@ -212,14 +212,14 @@ def create_permutation_tracking_figure(
     ratio_axis.axvline(1.0, color="#555555", linestyle="--", linewidth=1)
     ratio_axis.set_xlabel("Odds ratio / incidence-rate ratio (bias-corrected)")
     ratio_axis.set_title("A. Access, action, and shot outcomes", loc="left", fontsize=11, weight="bold")
-    ratio_notes.set_title("Estimate [95% CI]\nN; adjusted q", fontsize=8, loc="left")
+    ratio_notes.set_title("Estimate [95% null-based]\nN; adjusted q", fontsize=8, loc="left")
 
     continuous_axis.set_xlim(-0.23, 0.23)
     continuous_axis.set_xticks([-0.2, -0.1, 0.0, 0.1, 0.2])
     continuous_axis.axvline(0.0, color="#555555", linestyle="--", linewidth=1)
     continuous_axis.set_xlabel("Standardized outcome change (SD, bias-corrected)")
     continuous_axis.set_title("B. Defender distance and shot context", loc="left", fontsize=11, weight="bold")
-    continuous_notes.set_title("Estimate [95% CI]\nN; adjusted q", fontsize=8, loc="left")
+    continuous_notes.set_title("Estimate [95% null-based]\nN; adjusted q", fontsize=8, loc="left")
 
     legend = [
         Line2D([0], [0], marker="o", color="none", markerfacecolor=TRACKING_COLOR,

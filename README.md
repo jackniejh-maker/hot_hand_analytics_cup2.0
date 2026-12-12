@@ -1,75 +1,83 @@
 # Hot hand or hot take? What ten ACB games can and cannot tell a coach
 
-**Question.** When an ACB player makes a few shots in a row, does he become more likely to make the next one, and do defenses and teammates change what they do?
+**Question.** When an ACB player makes several shots in a row, do they become more likely to make the next one, and do opponents and teammates react?
 
-**Answer in one line.** Ten 2025-26 games show no hot-hand shooting effect and no defensive reaction, but they could only have seen very large effects: a 10-point jump in make rate after a make would still be missed about one time in four.
+**Answer.** Across ten ACB games we find no detectable make-after-make advantage and no systematic defensive response. Power simulations show that ten games cannot reliably identify smaller effects, so uncertainty is part of the answer, not a footnote.
 
-**Why.** Coaches act on streaks every night. Tracking data lets us ask whether anyone on the floor actually behaves differently, and ten games make any answer easy to oversell, so calibration is part of the contribution.
+## Dataset and motivation
 
-## Data
+SkillCorner ACB 2025-26 events and 25 fps tracking for the ten provided games (1,459 attempts, 216 player-games), plus season aggregates for player ability. Nothing else is used. The code streams the files from SkillCorner's public GitHub at a pinned commit. Coaches act on streaks every night, and tracking lets us ask whether anyone on the floor actually behaves differently. With about seven shots per player-game, any answer is easy to oversell, so we report what the data could have detected next to what it found.
 
-SkillCorner ACB 2025-26 events and 25 fps tracking for the 10 provided games (1,459 attempts, 216 player-games), plus season aggregates for player ability. Nothing else. The code streams the files from SkillCorner's public GitHub at a pinned commit, checking sizes and hashes: no download step, no data in this repository.
+## Methodology
 
-## Method
+We ask three questions:
 
-1. **Shot table** (`ingest`). One row per attempt, in game order.
-2. **Expected make** (`expected_make`). SkillCorner's shot-quality score, validated leave-one-game-out (calibration slope 0.985).
-3. **Hotness** (`hotness`). Six measures (streaks, recent FG%, difficulty-adjusted versions) from strictly earlier shots.
-4. **Within-player-game permutation engine** (`permutation`). Short sequences bias any regression on past makes. We re-order each player's shots within the game, recompute every exposure, refit, and report the estimate minus the null mean, a rank-based p-value (+1 corrected) and a null-spread interval.
-5. **Frozen scenario tests** (`scenarios`). Six scenarios (for example *delayed defensive recognition*), with components, directions and Holm families fixed in a hashed specification before the confirmatory run.
-6. **Gravity** (`gravity`). Leave-one-game-out expected defensive pressure from 5 fps tracking, so excess attention is measured against the situation.
-7. **Power** (`power`). Minimum detectable effects (MDE) from planted simulations.
+1. **Does recent performance predict the next shot?** We compare make rates after a make and after a miss.
+2. **Does unexpectedly strong performance change how opponents defend or teammates share the ball?** Hotness is measured as makes above SkillCorner's shot-quality expectation. We test six scenarios (for example *delayed defensive recognition*) with 21 primary components: 9 defensive (defender distance, pressure, denial) and 12 offensive (shot quality, self-created shots, ball access). Their directions were frozen in a hashed specification before the confirmatory run. Gravity, which is defensive attention beyond a leave-one-game-out expectation from tracking, and passing are tested separately.
+3. **Does recent performance relate to shot selection?**
 
-Only two tests are confirmatory: previous make against previous miss, and the 21 primary defence components of step 5.
+Short sequences bias any regression on past makes. Every test therefore re-orders each player's shots within the game, recomputes hotness and refits. We report the estimate minus the permutation-null mean, a rank-based p-value and a **95% null-based interval** (estimate ± 1.96 null SDs). The last is not a validated confidence interval for the effect.
 
-## Results
+Only two analyses are confirmatory: the make-after-make test, and the six preregistered scenarios. Everything else is exploratory.
 
-**Figure 1. A single power curve for the confirmatory make-after-make test.** 
+## Primary shooting result and power
 
 ![Power curve for the make-after-make test](figures/power_curve_make_miss.png)
 
-We planted effects in 500 simulated replays of the ten games that keep the real players, games and shot order. A make-after-make jump of 10 percentage points is detected 78% of the time, 6 points 38% and 4 points 19%. The bias-corrected statistic recovers only about 64% of what was planted. Under the simulated null the test rejects 5.8% of the time. The observed estimate is -1.6 pp (95% interval -6.5 to +3.3): inconclusive, not evidence of no hot hand.
+**Figure 1.** Power of the make-after-make test.
 
-**Figure 2. Every tested effect against the smallest effect ten games detect 80% of the time.** 
+The estimate is -1.6 percentage points (95% null-based interval -6.5 to +3.3, p = 0.51): inconclusive, not evidence of no hot hand.
+
+To measure power we replayed the ten games 500 times with the real players, shots and order. Each shot is made with probability *p̂ₜ + δ(yₜ₋₁ − p̂ₜ₋₁)*, where *p̂* is SkillCorner's expected make. The effect parameter δ is therefore the planted gap, in percentage points, between make rates after a make and after a miss. A 10-point gap is detected 78% of the time, 6 points 38% and 4 points 19%. The bias-corrected estimate recovers about 64% of δ. Under the null the test rejects 5.8% of the time.
+
+## Defensive response and gravity
 
 ![Every tested effect against what ten games can detect](figures/estimates_vs_detectable.png)
 
-- **Defence (confirmatory, scenario tests).** None of 21 primary components is significant after Holm. Detecting a change would take about 3.8 ft of defender distance at the shot, or about 11 pp of denial or shot quality; five far-above-form components are never detected in the simulated range. Single components reject 2.5% to 9% of the time under the null, and the Holm family 5%.
-- **Defender distance at the catch (coach tool).** +0.10 ft (-0.42 to +0.61) after two straight makes; 0.73 ft would have been seen.
-- **Gravity and passes to the hot player.** Thirty gravity tests, all Holm p >= 0.15; pass odds ratios 0.99 to 1.01 per SD. Detecting a change would take about 0.08 SD more defensive attention or 0.09 SD more help per SD of hotness, or a pass odds ratio of about 1.19 (any pass) or 1.27 (receiver choice) per SD.
-- **Shot selection (exploratory).** Hot players take more dribble pull-ups (odds ratio 1.50, 1.12 to 2.00) and fewer drives (0.70, 0.52 to 0.95). Both sit below their Holm-corrected detectable sizes (1.67 and 0.59) and shrink when shots are re-ordered only within each half (1.33, p = 0.031; 0.79, p = 0.10), so part of the pattern is in-game drift.
+**Figure 2.** Every estimate against the smallest effect ten games detect 80% of the time.
 
-## Coach tool: is this defense reacting?
+**Confirmatory scenarios.** Two separate Holm corrections apply.
 
-`coach_tool/` turns the engine into a scouting aid (Streamlit dashboard or command-line report). For each defense or shooter it returns the change in how a hot player is guarded, its interval, a Holm-corrected p-value and the smallest detectable change, read by a fixed rule: *responds*, *no change detected* or *too little data to tell*. Simulated null: 4% false alarms at the 5% level.
+- **Component level:** across the 21 primary components, a component *contradicts* its scenario when its Holm-adjusted p is at most 0.05. None does.
+- **Scenario level:** each scenario's p is the largest p among its primary components (an intersection-union test), with Holm across the six scenarios. All six are *inconclusive*.
 
-League-wide: no change, and 0.7 ft would have been seen. Per team: too little data from one or two games. With a season of tracking the same code answers per team; a defense that tightens after makes turns the shooter into a decoy.
+Under 200 simulated null datasets, neither level fired once.
 
-Three scouting tabs lean on single shots, season totals or league-wide pooling, so ten games can support them; all are descriptive, with rules fixed in advance.
+**Component power.** The power study planted each scenario's directional components (shifts in SD, log-odds or log-rate in the comparison group) and judged detection with normal-approximation p-values, Holm across the 12 directional components. The full six-scenario verdict rule was not simulated; that joint analysis is an option in the code. A detectable change would take about 3.8 ft of defender distance at the shot, or about 11 points of denial or shot quality. Six far-above-form components are never detected in the simulated range.
 
-- **Was the run easy?** Rates every run of two or more makes by its shots' expected make chance, so a coach can tell open looks (fix the coverage) from shot-making.
-- **Streaks happen anyway.** The chance of 2, 3 or 4 straight makes from luck alone at each shooter's season FG% and volume. League check: 108 player-games had 2+ straight makes against 119 predicted (95% range 107 to 131), so no excess streaks.
-- **How they guard the catch.** Each defense's distance at the catch against a leave-one-game-out league expectation for the same receivers and situations. Two of 17 defenses read tighter, but these are single-game cues to check on film, not tendencies.
+**Exploratory.**
+
+- **Catch distance:** defender distance at the catch moved +0.10 ft (95% null-based interval -0.42 to +0.61) after two straight makes; 0.73 ft would have been seen.
+- **Gravity:** thirty gravity tests all have Holm p ≥ 0.15.
+- **Passing:** pass odds ratios are 0.99 to 1.01 per SD of hotness. Detection would need about 0.08 SD more attention or a pass odds ratio of 1.2 to 1.3.
+
+## Shot selection and coach tool
+
+**Shot selection (exploratory).** Hot players take more dribble pull-ups (odds ratio 1.50, 95% null-based 1.12 to 2.00) and fewer drives (0.70). Both sit below their Holm-corrected detectable sizes and shrink when shots are re-ordered only within each half, so part of the pattern is drift within games.
+
+**Coach tool.** `coach_tool/` (Streamlit or command line) asks whether a defense reacts to a hot shooter. It reads each defense by a fixed rule as *responds*, *no change detected* or *too little data*, and gives 4% false alarms under simulation. Three descriptive tabs work at ten-game scale:
+
+- **Was the run easy?** Separates open looks from shot-making.
+- **Streaks happen anyway.** Shows how often streaks arise by luck. Across the league, 108 player-games had two straight makes against 119 predicted.
+- **How they guard the catch.** Compares each defense with the league expectation, as a cue to check on film.
 
 ## Limitations
 
-About 7 shots per player-game; associations are observational. The simulator draws outcomes independently apart from the planted effect, so MDEs are optimistic. Help defense is a proximity proxy.
+The associations are observational. The simulator draws outcomes independently apart from the planted effect, so the detectable sizes are optimistic. Help defense is a proximity proxy. Most team-level readings need a season of tracking.
 
-## Reproduce
+## Reproducibility and open source
 
 Tested with Python 3.14; no proprietary software and no data download.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python run_all.py            # every stage in order; --quick for a smoke run
-python -m power.readme_figures  # README figures; needs the power study output
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.lock.txt && pip install --no-deps -e .
+python run_all.py --quick        # smoke run, about 20 minutes
+python run_all.py                # all results; fixed seeds and permutation counts
+python run_all.py --with-power   # also the power studies: tens of hours on 4 cores
+python -m power.readme_figures   # Figures 1-2, from the power output
 python -m pytest
 streamlit run coach_tool/app.py
 ```
 
-Seeds and permutation counts are fixed in each runner. The power study (`python run_all.py --with-power`) takes several hours; `robustness/` holds the half-blocked and artifact checks.
-
-## Open source
-
-MIT licence (`LICENSE.md`). The permutation engine, frozen-spec verdicts, gravity model and coach tool are separate modules reusable on any SkillCorner basketball release. Libraries: numpy, pandas, scipy, scikit-learn, matplotlib, streamlit. AI coding assistants were used to write and review code; the author checked every result.
+`run_all.py` reproduces every estimate and p-value. `--with-power` adds the planted simulations behind Figure 1, Figure 2 and every detectable size. `requirements.lock.txt` pins exact versions, and `pyproject.toml` gives minimum ranges. The permutation engine, frozen-spec verdicts, gravity model and coach tool are reusable on any SkillCorner basketball release. MIT licence. Libraries: numpy, pandas, scipy, scikit-learn, matplotlib and streamlit. AI coding assistants helped write and review the code; the author checked every result.
