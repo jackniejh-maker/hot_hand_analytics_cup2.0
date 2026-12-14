@@ -1,92 +1,85 @@
-# Hot hand or hot take? What ten ACB games can and cannot tell a coach
+# Hot Hand or Hot Take? What Ten ACB Games Can and Cannot Tell a Coach
 
-**When a player gets hot, who on the floor actually changes?** There are three candidates: the shooter (do they make more?), the defense (do they guard the hot player differently?) and the teammates (do they feed the hot player?).
+**When a player gets hot, who on the floor actually changes?** We examine three possibilities: the shooter shoots better, the defense guards them differently, or teammates pass to them more often.
 
-**Answer.** Across ten ACB games we find no detectable make-after-make advantage, no systematic defensive response and no change in passing. Power simulations show that this dataset cannot reliably identify smaller effects, so uncertainty is part of the answer. The one signal is exploratory: hot players may change their own shot selection.
+**Finding.** Across ten ACB games, we find no detectable make-after-make advantage, systematic defensive response, or change in passing. Power simulations show that this sample size cannot reliably identify smaller effects. One exploratory signal remains: hot players take more pull-ups and fewer drives.
 
-## Dataset and motivation
+## Data and Motivation
 
-We use SkillCorner ACB 2025-26 events and 25 fps tracking for the ten provided games (1,459 attempts, 216 player-games), plus season aggregates. Nothing else. Coaches act on streaks every night, and tracking lets us check whether anyone on the floor actually behaves differently. With about seven shots per player-game, any answer is easy to oversell, so next to each finding we report what the data could have detected.
+We use SkillCorner ACB 2025–26 event and 25 fps tracking data for ten games (1,459 shots across 216 player-games), alongside season aggregates.
 
-## Methodology
+Shooting streaks happen, and we explore how players and opponents react. With ~7 shots per player-game, we report what the data shows and what it can reliably detect.
 
-A player who makes several shots in a row is not necessarily performing better than expected: the shots may simply have been easy. We therefore measure **hotness as makes above expectation** over the player's earlier shots in the game. The expectation comes from SkillCorner's shot-quality probability, which 26 shots lack; those shots count as makes or misses but add nothing to the expectation.
+## How We Tested It
 
-Short sequences produce streaks by chance and bias any regression on past makes. Every test therefore **re-orders each player's shots within the game**, recomputes hotness and refits. We report the bias-corrected estimate, a rank-based p-value and a **95% null-based interval** (estimate ± 1.96 null SDs, not a validated confidence interval). **Planted-effect simulations** then give the smallest effect each test detects 80% of the time.
+We measure hotness as **makes above expectation** over a player's earlier shots in the game. Expected make probabilities come from calibrating SkillCorner's shot-quality score against outcome. Twenty-six shots lack a score and contribute no expected-shot residual.
 
-Two analyses are **confirmatory**:
+To establish a baseline, we repeatedly shuffle makes and misses within each player's game, preserving their overall shooting results while changing their order. We recompute hotness and rerun the relevant tests for each randomized sequence. Comparing the observed results with this permutation distribution lets us correct for baseline bias and calculate empirical p-values and null-based intervals. Additionally, planted-effect simulations show the smallest effects each test can detect 80% of the time. 
 
-1. The make-after-make test.
-2. Six offensive and defensive scenarios (21 primary components), whose directions were frozen in a hashed specification before the run.
+The make-after-make test and six preregistered offensive and defensive scenarios with 21 primary components are **confirmatory**, testing hypotheses and statistical procedures specified before examining the results. Other investigations, including shot selection, are **exploratory**: they examine additional patterns that can generate hypotheses for future research, but are not treated as confirmation of a pre-specified effect.
 
-Everything else is exploratory. Formulas, scenario definitions and model specifications are in [`docs/TECHNICAL.md`](docs/TECHNICAL.md) and [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md).
+See [`docs/TECHNICAL.md`](docs/TECHNICAL.md) and [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md) for formulas and specifications.
 
-## Does the shooter get better? (confirmatory)
+## Does the Shooter Get Better?
 
 ![Power curve for the make-after-make test](figures/power_curve_make_miss.png)
 
-**Figure 1.** Power of the make-after-make test.
+**Figure 1.** Detection power for the make-after-make test.
 
-After a make, players shot 1.6 percentage points worse than after a miss (95% null-based interval -6.5 to +3.3, p = 0.51). That is inconclusive: absence of evidence, not evidence of absence.
+The curve shows the chance of detecting a sizable effect, based on simulations. To simulate, each shot's baseline make probability shifts according to the surprise of the previous outcome. A planted 10-point conditional make-rate gap was detected 78% of the time; a 4-point gap, only 19%. Thus, even a 10-point effect would be missed about one time in four.
 
-In simulation, each shot is made with its expected probability plus δ times the previous shot's surprise, so δ is the planted gap between make rates after a make and after a miss. A true 10-point gap would still be missed about one time in four, and a 4-point gap four times in five.
+What we detected in the data was that after a make, players shot 1.6 percentage points worse than after a miss (p = 0.51; 95% null-based interval −6.5 to +3.3): an inconclusive result.
 
-## Does the defense react?
+## What Changes When a Player Gets Hot?
 
 ![Every tested effect against what ten games can detect](figures/estimates_vs_detectable.png)
 
-**Figure 2.** Every estimate against the smallest effect ten games detect 80% of the time.
+**Figure 2.** Main findings across shooting, shot selection, defensive attention and passing.
 
-**Confirmatory: no detectable response across the six scenarios.**
+Each row represents something we measured. The dot shows the estimated change, and the horizontal line shows its uncertainty based on the randomized comparisons. The grey band marks changes large enough for this dataset to detect 80% of the time; hatched areas indicate tests where that threshold was never reached in simulations.
 
-- **Component level:** no primary component contradicts its scenario after Holm across all 21.
-- **Scenario level:** every scenario is inconclusive after Holm across the six scenario-level tests.
+**Main Takeaway:** None of the observed changes reach the threshold this sample could reliably detect. Smaller real-world effects cannot be distinguished from chance in ten games.
 
-**Power.** Component-level power, with Holm across the 12 directional components, shows that a detectable change would need about 3.8 ft of defender distance at the shot. The full verdict rule was not simulated.
+### Do Defenses React?
 
-**Exploratory: catch distance.** The nearest defender at the catch was 0.10 ft farther away after two straight makes (95% null-based interval -0.42 to +0.61). A change of 0.73 ft would have been detected.
+We tested six possible ways defenses and offenses might respond to a hot player. After accounting for the number of tests, none of the six scenarios was confirmed, nor did any individual result clearly contradict its predicted pattern.
 
-## Do teammates or defenders shift attention? (exploratory)
+Also, in these games, we find no reliable evidence that defenses adjust their coverage when a player gets hot. However, the sample could only reliably detect relatively large changes. For example, a change of about 3.8 ft in defender distance at the shot would have been needed for reliable detection.
 
-**Gravity** is our measure of *excess* defensive attention. We take tracked pressure from all five defenders and subtract what a model fitted on the other games expects from the player's position and situation. It is not simple proximity to defenders. All 30 gravity tests have Holm-adjusted p ≥ 0.15. Passing does not change either: the odds ratio is 1.01 for any pass and 0.99 for receiver choice, per SD of hotness.
+### Does the Hot Player Draw More Attention?
 
-## Do shooters change their own decisions? (exploratory)
+We also examined whether hot players attract more defensive attention or receive the ball more often.
 
-Hot players take more dribble pull-ups (odds ratio 1.50 per SD of hotness, 95% null-based 1.12 to 2.00) and fewer drives (0.70). Both are below their detectable sizes. They also shrink when shots are re-ordered only within each half, so part of the pattern is drift within games.
+To measure defensive attention, we tracked the positions of all five defenders and compared their combined pressure with what we would expect given the player's position and the situation, trained on all players in the other 9 games. We found no clear increase in extra defensive attention. 
+Teammates were similarly no more likely to pass to a player simply because they had been shooting above expectation, tracked by number of passes and likelihood of receiving a pass when open.
 
-## What it means
+### Do Shooters Change Their Own Decisions?
 
-The data does not establish that hot players change how anyone else behaves. It does suggest that a player's own decisions may change, and that a larger sample is needed to separate meaningful effects from noise.
+An exploratory pattern appeared in shot selection: hot players had 50% higher odds of taking a pull-up and 30% lower odds of driving. However, both effects weaken when comparing shots within each half of a game, so there may be an effect related to time.
 
-## From research to coaching
+## From Research to Coaching
 
-`coach_tool/` (a Streamlit dashboard or command-line report) asks whether a given defense reacts to hot shooters. Each defense is read by a fixed rule as ***responds***, ***no change detected*** or ***too little data to tell***, rather than forced into yes or no. Simulated false alarms are 4%. On ten games every team reads *too little data*; a season of tracking would answer per team.
+`coach_tool/` provides a dashboard and CLI report classifying results as **responds**, **no change detected**, or **too little data to tell** (4% false-alarm rate in null tests).
 
-Three descriptive tabs work at this scale:
-
-- **Was the run easy?** Open looks or shot-making?
-- **Streaks happen anyway.** 108 player-games had two straight makes against 119 predicted by chance.
-- **How they guard the catch.** Each defense against the league expectation.
-
-See [`coach_tool/README.md`](coach_tool/README.md).
+Descriptive scouting views include evaluating run shot quality, streak statistical significance, and individual defender catch coverage versus league expectations.
 
 ## Limitations
 
-The associations are observational. Simulated outcomes are independent apart from the planted effect, so the detectable sizes are optimistic. Help defense is a proximity proxy.
+The results are observational. Simulated outcomes are independent apart from the planted effect, so detectable sizes may be optimistic if real outcomes are correlated. Help defense is measured by proximity, not defensive intent.
 
 ## Reproducibility and open source
 
-Tested with Python 3.14; no proprietary software and no data download (files stream from SkillCorner's GitHub at a pinned commit).
+Tested with Python 3.14
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.lock.txt && pip install --no-deps -e .
 python run_all.py --quick        # smoke run, about 20 minutes
-python run_all.py                # every estimate and p-value
-python run_all.py --with-power   # adds the power simulations: tens of hours on 4 cores
-python -m power.readme_figures   # Figures 1-2 from the power output
+python run_all.py                # full analysis
+python run_all.py --with-power   # power simulations; tens of hours on 4 cores
+python -m power.readme_figures   # generate Figures 1–2
 python -m pytest
 streamlit run coach_tool/app.py
 ```
 
-`requirements.lock.txt` pins exact versions; `pyproject.toml` gives ranges. The permutation engine, frozen-spec verdicts, gravity model and coach tool work on any SkillCorner basketball release. MIT licence. Libraries: numpy, pandas, scipy, scikit-learn, matplotlib, streamlit. AI coding assistants helped write and review the code; the author checked every result.
+`requirements.lock.txt` pins versions; `pyproject.toml` specifies dependency ranges. The permutation engine, frozen-spec verdicts, gravity model and coach tool are designed for compatible SkillCorner basketball releases. Code is MIT-licensed. Libraries: NumPy, pandas, SciPy, scikit-learn, matplotlib and Streamlit. AI coding assistants helped write code; I checked the results.
