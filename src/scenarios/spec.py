@@ -1,4 +1,4 @@
-"""Pre-registered specification for the scenario tests.
+"""Hashed specification for the scenario tests.
 
 Every scenario's group condition, components, predicted directions and
 equivalence margins, and the access-mechanism signatures, are frozen here
@@ -95,7 +95,7 @@ from .anomaly import (
 
 
 class SpecificationError(ValueError):
-    """An invalid pre-registered name or count, raised before any data is loaded."""
+    """An invalid hashed name or count, raised before any data is loaded."""
 
 
 Direction = Literal["increase", "decrease", "no_change", "not_lower", "not_higher"]
@@ -236,7 +236,7 @@ def _count_values(values: Any) -> np.ndarray:
 
 @dataclass(frozen=True)
 class Measure:
-    """One pre-registered outcome with its panel, model family, controls and margin.
+    """One hashed outcome with its panel, model family, controls and margin.
 
     ``name`` is also the outcome column on ``panel``. ``controls`` are
     continuous columns and ``factors`` categorical ones. ``margin`` is in
@@ -396,7 +396,7 @@ class GroupPredicate:
 
 @dataclass(frozen=True)
 class Component:
-    """One pre-registered contrast: a measure compared between two disjoint groups.
+    """One hashed contrast: a measure compared between two disjoint groups.
 
     ``comparison`` and ``baseline`` are :data:`GROUP_PREDICATES` labels, and
     ``direction`` is the predicted change of the comparison group relative to
@@ -432,7 +432,7 @@ class Component:
 
 @dataclass(frozen=True)
 class Scenario:
-    """A hypothesised hot-streak scenario and its pre-registered components."""
+    """A hypothesised hot-streak scenario and its hashed components."""
 
     id: str
     name: str
@@ -552,7 +552,7 @@ def validate_specification(
 
 
 # --------------------------------------------------------------------------
-# Measure registry (design "Measure registry (every pre-registered outcome)")
+# Measure registry (every hashed outcome)
 # --------------------------------------------------------------------------
 MEASURE_REGISTRY: Mapping[str, Measure] = _index((
     # shot panel: one row per field-goal attempt in the hotness dataset
@@ -712,7 +712,7 @@ def _tier_vs_reference(tier: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Scenarios (design "Pre-registered components per scenario")
+# Scenarios (hashed components per scenario)
 # Component fields: scenario, role, primary, measure, comparison, baseline, direction
 # --------------------------------------------------------------------------
 SCENARIOS: tuple[Scenario, ...] = (

@@ -1,6 +1,6 @@
 """Real-data demo of the contrast engine.
 
-Fits pre-registered components with their within-player-game permutation
+Fits hashed components with their within-player-game permutation
 null on the scenario stage panels in ``output/scenarios/`` and writes:
 
 ``demo_contrasts.csv``

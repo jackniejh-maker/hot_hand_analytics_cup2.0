@@ -1,4 +1,4 @@
-"""Run the pre-registered scenario analysis and optional sensitivities."""
+"""Run the hashed scenario analysis and optional sensitivities."""
 from __future__ import annotations
 import _paths  # noqa: F401  (puts src/ and the repo root on sys.path)
 

@@ -1,1 +1,1 @@
-"""Scenario stage: pre-registered hot-streak scenario tests."""
+"""Scenario stage: hashed hot-streak scenario tests."""

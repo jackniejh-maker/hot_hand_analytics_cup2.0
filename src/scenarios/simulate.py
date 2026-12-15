@@ -274,7 +274,7 @@ class Planting:
     ``implied`` maps every primary component id of the scenario to its
     planted comparison-minus-baseline shift on the model scale (0 for
     components that plant nothing). ``signature`` is the mechanism's
-    pre-registered signature. ``details`` holds the generator settings.
+    hashed signature. ``details`` holds the generator settings.
     """
 
     kind: str

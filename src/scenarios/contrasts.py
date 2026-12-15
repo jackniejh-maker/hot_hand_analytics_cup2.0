@@ -1,6 +1,6 @@
 """Tier contrast engine for the scenario tests.
 
-One pre-registered :class:`scenarios.spec.Component` compares a measure between
+One hashed :class:`scenarios.spec.Component` compares a measure between
 a comparison group and a baseline group of anomaly-tiered rows (for example
 far tier vs reference tier). :func:`run_component` fits that contrast and its
 within-player-game permutation null, reusing the permutation stage machinery:
@@ -662,7 +662,7 @@ def run_component(
     extra_controls: Sequence[str] = (),
     blas_threads: Optional[int] = BLAS_THREADS,
 ) -> Tuple[ContrastResult, np.ndarray]:
-    """Fit one pre-registered component and its within-player-game permutation null.
+    """Fit one hashed component and its within-player-game permutation null.
 
     ``panels`` is a :class:`ComponentInputs` (from :func:`build_component_inputs`)
     or a mapping of panel name to frame, wrapped with ``shots``.

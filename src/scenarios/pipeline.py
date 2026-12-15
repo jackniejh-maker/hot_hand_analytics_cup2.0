@@ -108,7 +108,7 @@ def run_scenarios_analysis(
     progress: Optional[Callable[[str, int, int], None]] = None,
     make_figures: bool = True,
 ) -> dict[str, Any]:
-    """Run all pre-registered components and diagnostics and write the complete artifact set."""
+    """Run all hashed components and diagnostics and write the complete artifact set."""
     if isinstance(n_permutations, bool) or int(n_permutations) != n_permutations or n_permutations < 1:
         raise ValueError(f"n_permutations must be a positive integer, got {n_permutations!r}.")
     if anomaly not in ("q", "season"):
@@ -277,7 +277,7 @@ def write_sensitivity_comparison(
         sensitivity_status = json.load(handle)
     if (primary_status.get("anomaly"), primary_status.get("population"),
             primary_status.get("person_second_clock")) != ("q", "usable", "chance_start"):
-        raise ValueError("The reference run is not the pre-registered primary configuration.")
+        raise ValueError("The reference run is not the hashed primary configuration.")
     if (primary_status.get("seed"), primary_status.get("n_permutations")) != (
         sensitivity_status.get("seed"), sensitivity_status.get("n_permutations")
     ):

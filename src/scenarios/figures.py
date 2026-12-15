@@ -65,7 +65,7 @@ def plot_tier_response(
     role: str,
     path: str | os.PathLike,
 ) -> str:
-    """Plot bias-corrected primary estimates in pre-registered margin units."""
+    """Plot bias-corrected primary estimates in hashed margin units."""
     table = component_estimates.copy()
     if "primary" in table:
         table = table[_bools(table["primary"])]
@@ -91,7 +91,7 @@ def plot_tier_response(
         ax.set_yticks(y)
         ax.set_yticklabels(table["component"].astype(str))
         ax.invert_yaxis()
-        ax.set_xlabel("Bias-corrected estimate / pre-registered margin")
+        ax.set_xlabel("Bias-corrected estimate / hashed margin")
         ax.set_title(f"Primary {role} responses; intervals use permutation-null SD")
     ax.grid(axis="x", alpha=0.2)
     return _save(fig, path)

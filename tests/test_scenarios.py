@@ -862,7 +862,7 @@ def _p11_accessed(events):
 
 
 class TestSpecHashProperty(unittest.TestCase):
-    """Property 11 (deterministic spec hash): every render of the pre-registered
+    """Property 11 (deterministic spec hash): every render of the hashed
     specification gives the same SCENARIO_SPEC.md bytes and SHA-256, whatever
     the order of render, hash and write calls, the output path or the process;
     rendering and hashing open no file, so no data is loaded.
@@ -1057,7 +1057,7 @@ class TestSpecRegistryUnit(unittest.TestCase):
     unknown names raise SpecificationError at construction, before any data is
     loaded; primary counts are A 4, B 4, C 4, D 2, E 3, F 4; the Scenario C and
     E groups follow their definitions; margins follow the frozen rule The
-    expected tables are copied from design.md ("Pre-registered components per
+    expected tables are copied from design.md ("hashed components per
     scenario", "Measure registry", "Access-mechanism signatures"), not read
     from the module.
 
@@ -6472,7 +6472,7 @@ def _p10_status(rng, rate=0.04):
 
 
 def _p10_consistent_rows(rng):
-    """``{component id: (component, status, p-values)}`` for every pre-registered component,
+    """``{component id: (component, status, p-values)}`` for every hashed component,
     with mutually consistent p-values. Each scenario gets a mode so that supported,
     contradicted, inconclusive and the no-change / not-lower exceptions all occur."""
     from scenarios.spec import SCENARIOS
@@ -6774,7 +6774,7 @@ class TestDecisionRuleProperty(unittest.TestCase):
                 self.assertEqual(out["p_noninferiority"] <= 0.05, out["noninf_bound"] > -margin, msg=where)
 
     def test_direction_maps_and_pass_rule(self):
-        """For every pre-registered component and random arbitrary p-values,
+        """For every hashed component and random arbitrary p-values,
         decide_component's support and contradiction p are the direction table's,
         it passes exactly when support p <= 0.05, an insufficient status gives both
         p = 1 and no pass, and secondary components are exploratory. results_table

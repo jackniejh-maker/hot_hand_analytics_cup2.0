@@ -1,6 +1,6 @@
 """Registry-completeness check for the scenario stage panels.
 
-Every pre-registered measure in ``scenarios.spec.MEASURE_REGISTRY`` names its
+Every hashed measure in ``scenarios.spec.MEASURE_REGISTRY`` names its
 panel, and its outcome (the measure name), controls, factors and offset are
 columns of that panel. :func:`check_registry_completeness` checks that each of
 those columns exists in the panel and holds at least one value, together with
