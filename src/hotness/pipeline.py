@@ -8,7 +8,6 @@ import json
 import os
 from typing import Dict, Optional
 
-import pandas as pd
 
 from ingest import canonicalize as canon_mod
 from ingest import loading as s1_loading

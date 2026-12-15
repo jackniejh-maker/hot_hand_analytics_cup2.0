@@ -1,6 +1,6 @@
 """Component tests, the two Holm families and the scenario verdicts.
 
-Every pre-registered component's prediction (``scenarios.spec`` directions)
+Every hashed component's prediction (``scenarios.spec`` directions)
 maps to a *support* p-value, its own test of the prediction, and a
 *contradiction* p-value, the evidence against it:
 
@@ -41,7 +41,7 @@ tolerance, so the tables reproduce exactly from the reported p-values.
 
 Inputs are either ``scenarios.contrasts.ContrastResult`` objects or rows of
 ``scenarios.contrasts.results_table`` (a DataFrame, for example read back from
-CSV). The pre-registered :class:`scenarios.spec.Component` is authoritative for
+CSV). The hashed :class:`scenarios.spec.Component` is authoritative for
 a component's scenario, primary flag and direction; a result whose own
 descriptors disagree with it raises.
 
@@ -224,7 +224,7 @@ def _check_descriptors(result: ResultLike, component: Component) -> None:
         if not _missing(value) and str(value) != "" and str(value) != getattr(component, name):
             raise ValueError(
                 f"{component.id}: result {name} {value!r} differs from the "
-                f"pre-registered {getattr(component, name)!r}"
+                f"hashed {getattr(component, name)!r}"
             )
     primary = _field(result, "primary")
     # results carry primary=False by default, so only a non-default value can
@@ -233,7 +233,7 @@ def _check_descriptors(result: ResultLike, component: Component) -> None:
         if _as_bool(primary) != component.primary:
             raise ValueError(
                 f"{component.id}: result primary {primary!r} differs from the "
-                f"pre-registered {component.primary!r}"
+                f"hashed {component.primary!r}"
             )
 
 
@@ -268,7 +268,7 @@ def decide_component(result: ResultLike, component: Optional[Component] = None) 
     """Support p, contradiction p and the unadjusted pass of one component.
 
     ``result`` is a ``ContrastResult`` or a ``results_table`` row.
-    ``component`` defaults to the pre-registered component with the result's
+    ``component`` defaults to the hashed component with the result's
     id. Status other than ``"ok"``: both p-values are 1 and the component does
     not pass. Otherwise the p-values are read through :data:`SUPPORT_P` and
     :data:`CONTRADICTION_P`; a missing or out-of-range p-value on an ``"ok"``
@@ -560,7 +560,7 @@ def apply_verdicts(results: ResultsLike, scenarios: Sequence[Scenario] = SCENARI
 #
 # Attribution (10.4, 10.5): a mechanism is attributed when all four readings
 # equal its signature; otherwise "mixed_or_unresolved". An unresolved reading
-# matches no signature. The pre-registered signatures are distinct (checked at
+# matches no signature. The hashed signatures are distinct (checked at
 # import in scenarios.spec) and each column has one reading, so at most one can
 # match; signatures for which two match raise VerdictError instead of picking.
 from .contrasts import DEFAULT_SEED, run_component  # noqa: E402
@@ -837,21 +837,6 @@ def _lineup_column(access: Optional[ResultLike], controlled: Optional[ResultLike
     )
 
 
-def mechanism_columns(
-    access: ResultLike,
-    off_ball_pressure: ResultLike,
-    passes_per_open_second: ResultLike,
-    access_with_control: ResultLike,
-) -> Dict[str, MechanismColumn]:
-    """The four diagnostic columns from their contrast results, keyed by :data:`MECHANISM_COLUMNS`."""
-    return {
-        ACCESS: _direction_column(ACCESS, access),
-        OFF_BALL_PRESSURE: _direction_column(OFF_BALL_PRESSURE, off_ball_pressure),
-        PASSES_PER_OPEN_SECOND: _direction_column(PASSES_PER_OPEN_SECOND, passes_per_open_second),
-        ACCESS_AFTER_LINEUP: _lineup_column(access, access_with_control),
-    }
-
-
 def _reading(value: Any) -> str:
     if isinstance(value, str):
         return value
@@ -874,7 +859,7 @@ def attribute_mechanism(
     and ``access_after_lineup`` reads stays / shrinks_half / unresolved; any
     other value, or a missing column, raises. An unresolved column matches no
     signature. Two matching signatures raise
-    :class:`VerdictError` (impossible for the distinct pre-registered ones).
+    :class:`VerdictError` (impossible for the distinct hashed ones).
     """
     readings: Dict[str, str] = {}
     for column in MECHANISM_COLUMNS:

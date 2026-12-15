@@ -9,7 +9,7 @@ Secondary: ROC-AUC, PR-AUC, predicted-probability distribution.
 """
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Dict
 
 import warnings
 warnings.filterwarnings("ignore", message="Setting penalty=None.*")

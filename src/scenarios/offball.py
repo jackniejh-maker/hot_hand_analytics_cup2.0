@@ -372,7 +372,6 @@ OFFSET_EXCLUDED_COLUMN = "passes_per_open_second_excluded"
 OPPORTUNITY_PANEL = "opportunity"  # the panel's name in scenarios.spec and in the coverage table
 OPPORTUNITY_PANEL_FILE = "opportunity_panel.csv"
 OPPORTUNITY_COVERAGE_FILE = "opportunity_coverage.csv"
-OPPORTUNITY_PANEL_CSV = os.path.join(OUTPUT_DIR, OPPORTUNITY_PANEL_FILE)
 OPPORTUNITY_COVERAGE_CSV = os.path.join(OUTPUT_DIR, OPPORTUNITY_COVERAGE_FILE)
 # Shot-history columns of scenarios.opportunity.attach_opportunity_anomaly.
 OPPORTUNITY_HISTORY_COLUMNS: tuple[str, ...] = (FOLLOW_UP_COLUMN, "group", "k")

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import csv
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Optional
 
 import pandas as pd
 

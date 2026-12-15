@@ -7,7 +7,7 @@ also asserted on in tests. Nothing here mutates the input DataFrame.
 """
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Dict
 
 import pandas as pd
 

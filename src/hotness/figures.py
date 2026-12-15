@@ -16,8 +16,6 @@ import pandas as pd
 
 from . import descriptive as desc
 
-BUCKET_ORDER = ["0", "1", "2", "3", "4+"]
-
 
 def _errorbar_plot(ax, tbl: pd.DataFrame, y_col: str, lo_col: str, hi_col: str, title: str, ylabel: str):
     x = np.arange(len(tbl))

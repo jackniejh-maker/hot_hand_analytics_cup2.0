@@ -37,25 +37,6 @@ TRAIN_ROWS_PER_GAME_CAP = 13_500
 RIDGE_ALPHA = 1.0
 Z95 = 1.959963984540054
 
-PRESSURE_MEASURES = (
-    "pressure",
-    "help_pressure",
-)
-NUMERIC_CONTEXT = (
-    "off_x_ft",
-    "off_y_ft",
-    "ball_x_ft",
-    "ball_y_ft",
-    "player_ball_dx_ft",
-    "player_ball_dy_ft",
-    "player_ball_distance_ft",
-    "teammate_nearest_distance_ft",
-    "teammate_mean_distance_ft",
-    "elapsed_seconds",
-    "shot_clock_remaining",
-    "on_ball",
-    "transition",
-)
 CATEGORICAL_CONTEXT = (
     "possession_phase",
     "current_action",

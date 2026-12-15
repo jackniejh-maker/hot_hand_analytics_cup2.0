@@ -252,12 +252,3 @@ def run_permutation(
     plot_primary(estimates, os.path.join(output_dir, "stage45_primary_effects.png"))
     write_report(estimates, status, output_dir)
     return {"estimates": estimates, "coverage": coverage, "status": status}
-
-
-def regenerate_report(output_dir: str) -> None:
-    """Rebuild the figure and report from saved estimates (no permutations rerun)."""
-    estimates = pd.read_csv(os.path.join(output_dir, "stage45_model_estimates.csv"))
-    with open(os.path.join(output_dir, "stage45_status.json")) as f:
-        status = json.load(f)
-    plot_primary(estimates, os.path.join(output_dir, "stage45_primary_effects.png"))
-    write_report(estimates, status, output_dir)

@@ -2,23 +2,18 @@
 Cross-validation schemes for the expected-make stage.
 
 `leave_one_game_out` is THE mandatory scheme.
-It is written generically -- it will do the right thing the moment more
-games are available -- and refuses to silently substitute a different
+It refuses to silently substitute a different
 scheme when fewer than 2 games are present, per the analysis plan's "never allow a
 shot's own outcome to influence its predicted probability" / "never use
 random shot-level K-fold" instructions.
 
-`shot_level_kfold_DIAGNOSTIC_ONLY` exists purely because, in this
-environment, only 1 game of the ingest stage output is currently available and
-LOGO CV cannot run at all. It is a fallback for producing *some*
-non-degenerate out-of-sample signal in the interim -- it is explicitly
-named and documented as NOT satisfying the analysis plan's requirement, is never
-used for final model selection, and must be replaced by
-`leave_one_game_out` the moment >=2 games are available.
+`shot_level_kfold_DIAGNOSTIC_ONLY` is only a fallback for when fewer than 2
+games are available and leave-one-game-out cannot run. It does not satisfy the
+analysis plan's requirement and is never used for final model selection.
 """
 from __future__ import annotations
 
-from typing import Dict, Iterator, List, Tuple
+from typing import Iterator, Tuple
 
 import numpy as np
 import pandas as pd

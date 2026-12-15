@@ -11,14 +11,9 @@ from __future__ import annotations
 
 from typing import Dict
 
-import numpy as np
 import pandas as pd
 
 from .metrics import metrics_by_group
-
-
-def compute_residuals(y_true: pd.Series, p_hat: pd.Series) -> pd.Series:
-    return y_true.astype(float) - pd.Series(p_hat, index=y_true.index).astype(float)
 
 
 def _bucket_distance(distance: pd.Series) -> pd.Series:

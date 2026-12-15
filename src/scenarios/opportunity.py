@@ -243,7 +243,7 @@ the clock starting at frame ``c``, bin ``b`` holds frames ``c + 25 b`` to
   0 to 23 are single seconds and level 24 pools every second from 24 s on.
   The cap is the 24-second FIBA shot clock, a fixed value rather than one
   read from the data; few player-chances are still at risk past it. It is
-  pre-registered as ``scenarios.spec.HAZARD_TIME_BIN_CAP``, rendered in
+  hashed as ``scenarios.spec.HAZARD_TIME_BIN_CAP``, rendered in
   SCENARIO_SPEC.md and covered by the spec hash; :data:`TIME_BIN_CAP` is an
   alias of it.
 
@@ -380,7 +380,7 @@ POSSESSION_LINEUP_COLUMNS: tuple[str, ...] = (
 # Event frames count at 25 per second (opendata-basketball/docs/PRIMER.md, "Frame rate").
 FRAMES_PER_SECOND = 25
 # time_bin pools every second from this one on: the 24-second FIBA shot clock.
-# Pre-registered in scenarios.spec (HAZARD_TIME_BIN_CAP) so the spec hash covers
+# hashed in scenarios.spec (HAZARD_TIME_BIN_CAP) so the spec hash covers
 # it; TIME_BIN_CAP is the alias the rest of the scenario stage reads.
 TIME_BIN_CAP = HAZARD_TIME_BIN_CAP
 # Clock starts: the chance start (primary) or its frontcourtFrame.
@@ -1059,30 +1059,6 @@ def load_player_possession_panel(
     opportunity = build_opportunity_panel(events, load_canonicalization(events_dir))
     panel = build_player_possession_panel(opportunity, events)
     return attach_anomaly(panel, load_shot_table(hotness), ANOMALY_DEFINITIONS[anomaly])
-
-
-def load_person_second_panel(
-    hotness: pd.DataFrame | str | os.PathLike | None = None,
-    events_dir: str | None = None,
-    anomaly: str = "q",
-    *,
-    clock: str = CHANCE_START_CLOCK,
-    time_bin_cap: int = TIME_BIN_CAP,
-) -> pd.DataFrame:
-    """Build the person-second panel of every game in the hotness dataset.
-
-    :func:`load_opportunity_panel` (with ``anomaly``) gives the opportunity
-    panel with the follow-up flag and the anomaly at the chance start, and
-    :func:`build_person_second_panel` (with ``clock`` and ``time_bin_cap``)
-    expands it into 1-second bins that carry both. Nothing is written to
-    disk. For the counts of :func:`person_second_summary`, build the two
-    panels separately.
-    """
-    _check_anomaly(anomaly)
-    _check_clock(clock)
-    _check_time_bin_cap(time_bin_cap)
-    opportunity = load_opportunity_panel(hotness, events_dir, anomaly)
-    return build_person_second_panel(opportunity, clock=clock, time_bin_cap=time_bin_cap)
 
 
 def _reconcile(

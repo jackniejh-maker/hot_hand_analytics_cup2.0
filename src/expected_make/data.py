@@ -7,7 +7,6 @@ exactly what got built -- it inspects the actual `stage1_shots` table
 """
 from __future__ import annotations
 
-import glob
 import json
 import os
 from typing import Dict, List, Optional
