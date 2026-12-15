@@ -24,7 +24,7 @@ def _toy_shots(n_games=40, shots_per=8, seed=0):
 def _rows_from_shots(shots, value_fn):
     f = shots.frame
     d = pd.DataFrame({"gameId": f["gameId"], "canonical_player_id": f["canonical_player_id"],
-                      "group": shots.group_of, "k": shots.slot,
+                      "group": shots.group_of, "k": shots.slot, "shot_pos": np.arange(shots.n),
                       "defTeamName": f["defTeamName"], "player_name": f["canonical_player_id"].astype(str)})
     d["value"] = value_fn(d)
     return d
@@ -79,6 +79,41 @@ class PermutationTest(unittest.TestCase):
         rows = _rows_from_shots(shots, lambda d: shots.y[shots.frame.index])
         res = defensive_response(rows, shots, METRICS["shot_defender_ft"], by="league",
                                  n_permutations=199, seed=9).iloc[0]
+        self.assertGreater(res["p_value"], 0.01)
+
+
+class Inversion(unittest.TestCase):
+    def test_interval_covers_planted_shift(self):
+        shots = _toy_shots(n_games=60, seed=21)
+        flat = shots.flat_exposures(None)
+        idx = shots.offsets[shots.group_of] + shots.slot
+        streak = np.nan_to_num(flat["prior_make_streak"][idx])
+        rng = np.random.default_rng(22)
+        rows = _rows_from_shots(shots, lambda d: 6 + rng.normal(0, 1, len(d)) - 1.5 * (streak >= 2))
+        res = defensive_response(rows, shots, METRICS["shot_defender_ft"], by="league",
+                                 n_permutations=299, seed=23).iloc[0]
+        self.assertLess(res["ci95_low"], -1.5)
+        self.assertGreater(res["ci95_high"], -1.5)
+        self.assertLess(res["ci95_high"], 0.0)
+        self.assertLessEqual(res["ci95_low"], res["one_sided95_low"])
+
+    def test_inverted_interval_contains_zero_under_null(self):
+        shots = _toy_shots(seed=31)
+        rng = np.random.default_rng(32)
+        rows = _rows_from_shots(shots, lambda d: 6 + rng.normal(0, 1, len(d)))
+        res = defensive_response(rows, shots, METRICS["shot_defender_ft"], by="league",
+                                 n_permutations=299, seed=33).iloc[0]
+        self.assertLess(res["ci95_low"], 0.0)
+        self.assertGreater(res["ci95_high"], 0.0)
+
+    def test_shot_values_travel_with_their_shot(self):
+        # A shot attribute fixed to the shot (here: its own make) carries no order
+        # information once it travels with the shot, so the test must not flag it,
+        # even though each shot's own make sits in the slot that ends a streak.
+        shots = _toy_shots(seed=41)
+        rows = _rows_from_shots(shots, lambda d: 5.0 + shots.y[shots.frame.index])
+        res = defensive_response(rows, shots, METRICS["shot_defender_ft"], by="league",
+                                 n_permutations=299, seed=42).iloc[0]
         self.assertGreater(res["p_value"], 0.01)
 
 

@@ -14,7 +14,7 @@ import warnings
 import pandas as pd
 
 from .defense_response import (HOT_RULES, METRICS, build_rows, defensive_response,
-                               load_shots, summarize_for_coaches)
+                               load_shots, summarize_for_coaches, tightening_bound)
 from .figures import response_forest
 
 DEFAULT_OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output/coach_tool")
@@ -42,7 +42,7 @@ def run(metric_key: str, rule: str, n_permutations: int, seed: int, out_dir: str
     lines = [
         f"# Defensive response to hot shooters: {metric.label}",
         "",
-        f"Hot means: {HOT_RULES[rule][0].lower()} in the same game. "
+        f"Hot means: {HOT_RULES[rule][0].lower().replace('his ', 'their ')} in the same game. "
         f"{n_permutations} within-player-game permutations, seed {seed}.",
         "",
         "## League-wide",
@@ -53,16 +53,16 @@ def run(metric_key: str, rule: str, n_permutations: int, seed: int, out_dir: str
         "",
         "Verdict counts: " + ", ".join(f"{k}: {v}" for k, v in counts.items()) + ".",
         "",
-        "| Unit | Moments (hot) | Estimate | 95% null-based interval | p | Holm p | Detectable change | Reading |",
-        "|---|---:|---:|---:|---:|---:|---:|---|",
+        "| Unit | Moments (hot) | Estimate | 95% interval | Tightening still allowed | p | Holm p | Detectable change | Reading |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for _, r in table.iterrows():
         if pd.isna(r["estimate"]):
-            lines.append(f"| {r['unit']} | {r['n_rows']} ({r['n_hot_rows']}) | | | | | | {r['verdict']} |")
+            lines.append(f"| {r['unit']} | {r['n_rows']} ({r['n_hot_rows']}) | | | | | | | {r['verdict']} |")
             continue
         lines.append(
             f"| {r['unit']} | {r['n_rows']} ({r['n_hot_rows']}) | {r['estimate']:+.2f} {metric.unit} | "
-            f"{r['ci95_low']:+.2f} to {r['ci95_high']:+.2f} | {r['p_value']:.3f} | {r['p_holm']:.3f} | "
+            f"{r['ci95_low']:+.2f} to {r['ci95_high']:+.2f} | {tightening_bound(r, metric):.2f} | {r['p_value']:.3f} | {r['p_holm']:.3f} | "
             f"{r['mde_80']:.2f} {metric.unit} | {r['verdict']} |"
         )
     lines += [
@@ -70,10 +70,12 @@ def run(metric_key: str, rule: str, n_permutations: int, seed: int, out_dir: str
         "## How to read this",
         "",
         f"- {metric.note}",
-        "- Estimates compare a player with himself in the same game and are corrected for the "
-        "bias that streak measures have in short games (the permutation null mean).",
-        f"- 'Detectable change' is the response this test would catch 80% of the time (2.8 x null SD). "
-        f"If it is larger than {metric.practical_change:g} {metric.unit}, a null result says little.",
+        "- Estimates compare a player with the same player in the same game. Estimate and 95% interval "
+        "come from inverting the permutation test, which carries the correction for the bias streak "
+        "measures have in short games.",
+        "- 'Tightening still allowed' is the one-sided 95% bound: the largest tightening the data do not rule out.",
+        f"- 'Detectable change' is the response this test would catch 80% of the time. "
+        f"*No change detected* needs the whole interval inside {metric.practical_change:g} {metric.unit}.",
         "- Holm p corrects for testing every defense at once. Read a single team's raw p as a lead, not a finding.",
         "- Associations only: a response could reflect a lineup change or game state rather than a "
         "decision about the shooter.",

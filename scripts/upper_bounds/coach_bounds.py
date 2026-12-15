@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path[:0] = [os.path.join(ROOT, "src"), ROOT]
 
 from coach_tool.defense_response import (  # noqa: E402
-    HOT_RULES, METRICS, _hot_flags, build_rows, load_shots,
+    HOT_RULES, METRICS, _hot_flags, _moments, _pg_sums, build_rows, load_shots,
 )
 
 OUT = os.path.join(ROOT, "output", "upper_bounds")
@@ -43,20 +43,8 @@ ALPHA = 0.05
 
 
 def pg_sums(value, hot, pg, n_pg):
-    """Per player-game numerator (w * diff) and weight w of the coach statistic."""
-    h = hot.astype(float)
-    n_hot = np.bincount(pg, weights=h, minlength=n_pg)
-    n_all = np.bincount(pg, minlength=n_pg).astype(float)
-    n_not = n_all - n_hot
-    s_hot = np.bincount(pg, weights=value * h, minlength=n_pg)
-    s_all = np.bincount(pg, weights=value, minlength=n_pg)
-    ok = (n_hot > 0) & (n_not > 0)
-    num = np.zeros(n_pg)
-    w = np.zeros(n_pg)
-    num[ok] = (n_hot[ok] * n_not[ok] / n_all[ok]) * (
-        s_hot[ok] / n_hot[ok] - (s_all[ok] - s_hot[ok]) / n_not[ok])
-    w[ok] = n_hot[ok] * n_not[ok] / n_all[ok]
-    return num, w
+    """Per player-game numerator (w * diff) and weight w of the coach statistic; NaN values skipped."""
+    return _pg_sums(value, hot, pg, n_pg)
 
 
 def invert(a, c, a_b, c_b, grid):
@@ -92,8 +80,19 @@ def run(metric_key, rule, shots, rows_cache):
     if metric_key not in rows_cache:
         rows_cache[metric_key] = build_rows(metric, shots)
     rows = rows_cache[metric_key]
-    d = rows[rows["k"] >= HOT_RULES[rule][3]].reset_index(drop=True)
-    value = d["value"].to_numpy(float) * metric.scale
+    # Shot measures travel with their shot under permutation (as in the coach tool and the
+    # permutation stage); touch measures stay in their slot.
+    d, value_all = _moments(rows, shots, metric, HOT_RULES[rule][3])
+    moving = value_all is not None
+    if moving:
+        pos = d["shot_pos"].to_numpy(int)
+        all_flat = shots.offsets[np.maximum(shots.group_of, 0)] + shots.slot
+        hot_all = np.zeros(shots.n, bool)
+        ok_all = shots.group_of >= 0
+        hot_all[ok_all] = _hot_flags(shots.flat_exposures(None), all_flat[ok_all], rule)
+        value = value_all[pos] * metric.scale
+    else:
+        value = d["value"].to_numpy(float) * metric.scale
     pg_names, pg = np.unique(d["group"].to_numpy(), return_inverse=True)
     n_pg = len(pg_names)
     flat_index = shots.offsets[d["group"].to_numpy()] + d["k"].to_numpy()
@@ -103,11 +102,17 @@ def run(metric_key, rule, shots, rows_cache):
     rng = np.random.default_rng(SEED)
     NV = np.zeros((B, n_pg)); NH = np.zeros((B, n_pg)); W = np.zeros((B, n_pg))
     for b in range(B):
-        hb = _hot_flags(shots.flat_exposures(shots.draw(rng)), flat_index, rule)
-        NV[b], W[b] = pg_sums(value, hb, pg, n_pg)
-        NH[b], _ = pg_sums(hf, hb, pg, n_pg)
+        perm = shots.draw(rng)
+        hb = _hot_flags(shots.flat_exposures(perm), flat_index, rule)
+        if moving:
+            vb = value_all[perm[pos]] * metric.scale
+            src = hot_all[perm[pos]].astype(float)
+        else:
+            vb, src = value, hf
+        NV[b], W[b] = pg_sums(vb, hb, pg, n_pg)
+        NH[b], _ = pg_sums(np.where(np.isfinite(vb), src, np.nan), hb, pg, n_pg)
     nv0, w0 = pg_sums(value, h0, pg, n_pg)
-    nh0, _ = pg_sums(hf, h0, pg, n_pg)
+    nh0, _ = pg_sums(np.where(np.isfinite(value), hf, np.nan), h0, pg, n_pg)
 
     # unit membership of each player-game
     pg_first = pd.Series(np.arange(len(d))).groupby(pg).first().to_numpy()

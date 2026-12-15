@@ -18,8 +18,9 @@ ACCENT = "#2f6fb0"
 SIGNAL = "#c2410c"
 
 
-def response_forest(table: pd.DataFrame, league: pd.Series, metric: Metric, title: str):
-    """One row per defense: hot-minus-not-hot estimate with its 95% null-based interval (estimate +/- 1.96 null SD).
+def response_forest(table: pd.DataFrame, league: pd.Series, metric: Metric, title: str,
+                    highlight: str | None = None):
+    """One row per defense: hot-minus-not-hot estimate with its 95% test-inversion interval.
 
     The grey band marks changes smaller than the practical threshold, so a reader
     sees at a glance whether an interval could even rule a useful response in or out.
@@ -32,12 +33,14 @@ def response_forest(table: pd.DataFrame, league: pd.Series, metric: Metric, titl
     ax.axvline(0, color=MUTED, lw=0.8, zorder=1)
     for i, (name, r) in enumerate(rows):
         y = len(rows) - 1 - i
-        colour = SIGNAL if r["p_holm"] <= 0.05 else (ACCENT if name == "All games" else INK)
+        colour = SIGNAL if (r["p_holm"] <= 0.05 or name == highlight) else (ACCENT if name == "All games" else INK)
         ax.plot([r["ci95_low"], r["ci95_high"]], [y, y], color=colour, lw=1.6 if name == "All games" else 1.1)
         ax.plot(r["estimate"], y, "o", color=colour, ms=6 if name == "All games" else 4.5)
     ax.set_yticks(range(len(rows)))
     ax.set_yticklabels([n for n, _ in rows][::-1], fontsize=8.5)
-    ax.get_yticklabels()[-1].set_fontweight("bold")
+    for lab in ax.get_yticklabels():
+        if lab.get_text() in ("All games", highlight):
+            lab.set_fontweight("bold")
     if metric.unit == "ft":
         side, other = "defender closer", "defender farther"
     else:
