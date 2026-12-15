@@ -115,7 +115,7 @@ def build_rows(metric: Metric, shots: ShotTable, touch_panel: Optional[pd.DataFr
             path = touch_path or TOUCH_PANEL_CSV
             if not os.path.isfile(path):
                 raise FileNotFoundError(
-                    f"{path} not found. Build it with `python run_permutation_tracking.py` "
+                    f"{path} not found. Build it with `python scripts/run_permutation_tracking.py` "
                     "(needs the local tracking files from Data/download_opendata_basketball.py)."
                 )
             touch_panel = pd.read_csv(path)

@@ -2,7 +2,7 @@
 """Run the whole pipeline in order, from SkillCorner's public data to the figures.
 
 No download is needed: the data is read straight from GitHub (see
-ingest/opendata.py). Outputs go to output/<step>/, which is gitignored.
+src/ingest/opendata.py). Outputs go to output/<step>/, which is gitignored.
 
     python run_all.py               # full run, default permutation counts
     python run_all.py --quick       # smoke run with few permutations
@@ -10,28 +10,29 @@ ingest/opendata.py). Outputs go to output/<step>/, which is gitignored.
     python run_all.py --with-power  # also run the power study (several hours)
 """
 import argparse
+import os
 import subprocess
 import sys
 import time
 
 # (name, command, permutation flag used by --quick or None)
 STEPS = [
-    ("ingest", ["run_ingest.py"], None),
-    ("expected_make", ["run_expected_make.py"], None),
-    ("hotness", ["run_hotness.py"], None),
-    ("permutation", ["run_permutation.py"], "--permutations"),
-    ("permutation_tracking", ["run_permutation_tracking.py"], "--permutations"),
-    ("scenarios", ["run_scenarios.py"], "--permutations"),
-    ("gravity", ["run_gravity.py"], "--permutations"),
-    ("pass_access", ["run_pass_access.py"], "--permutations"),
-    ("selection", ["run_selection.py"], "--permutations"),
-    ("make_miss", ["run_make_miss.py"], "--permutations"),
-    ("permutation_figures", ["run_permutation_figures.py"], None),
-    ("scenarios_figures", ["run_scenarios_figures.py"], None),
-    ("hotness_defender_distance", ["run_hotness_defender_distance.py"], None),
+    ("ingest", ["scripts/run_ingest.py"], None),
+    ("expected_make", ["scripts/run_expected_make.py"], None),
+    ("hotness", ["scripts/run_hotness.py"], None),
+    ("permutation", ["scripts/run_permutation.py"], "--permutations"),
+    ("permutation_tracking", ["scripts/run_permutation_tracking.py"], "--permutations"),
+    ("scenarios", ["scripts/run_scenarios.py"], "--permutations"),
+    ("gravity", ["scripts/run_gravity.py"], "--permutations"),
+    ("pass_access", ["scripts/run_pass_access.py"], "--permutations"),
+    ("selection", ["scripts/run_selection.py"], "--permutations"),
+    ("make_miss", ["scripts/run_make_miss.py"], "--permutations"),
+    ("permutation_figures", ["scripts/run_permutation_figures.py"], None),
+    ("scenarios_figures", ["scripts/run_scenarios_figures.py"], None),
+    ("hotness_defender_distance", ["scripts/run_hotness_defender_distance.py"], None),
     ("coach_tool", ["-m", "coach_tool.report"], "--permutations"),
 ]
-POWER = [("power", ["run_power.py"], None),
+POWER = [("power", ["scripts/run_power.py"], None),
          ("power_gravity_pass", ["-m", "power.gravity_pass_power"], None)]
 QUICK_PERMUTATIONS = "99"
 
@@ -48,13 +49,16 @@ def main() -> int:
     if args.start:
         steps = steps[[s[0] for s in steps].index(args.start):]
 
+    root = os.path.dirname(os.path.abspath(__file__))
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.join(root, 'src'), root, os.environ.get('PYTHONPATH', '')]))
+
     for name, cmd, perm_flag in steps:
         full = [sys.executable] + cmd
         if args.quick and perm_flag:
             full += [perm_flag, QUICK_PERMUTATIONS]
         print(f"\n=== {name}: {' '.join(full[1:])}", flush=True)
         t0 = time.time()
-        rc = subprocess.call(full)
+        rc = subprocess.call(full, env=env)
         if rc != 0:
             print(f"Step {name} failed with exit code {rc}. Fix it, then rerun with --from {name}.")
             return rc

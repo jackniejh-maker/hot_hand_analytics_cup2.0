@@ -970,8 +970,8 @@ class TestSpecHashProperty(unittest.TestCase):
         from scenarios.spec import spec_hash
 
         script = textwrap.dedent("""\
-            import hashlib, json, sys
-            sys.path.insert(0, sys.argv[1])
+            import hashlib, json, os, sys
+            sys.path[:0] = [sys.argv[1], os.path.join(sys.argv[1], "src")]
             import scenarios.spec as spec
 
             access, recording = [], [True]
@@ -1179,7 +1179,7 @@ class TestSpecRegistryUnit(unittest.TestCase):
     # one JSON line reports them with the construction results.
     NO_DATA_SCRIPT = """\
         import json, os, site, sys
-        sys.path.insert(0, sys.argv[1])
+        sys.path[:0] = [sys.argv[1], os.path.join(sys.argv[1], "src")]
         cases = json.loads(sys.stdin.read())
         watched = frozenset(("open", "os.listdir", "os.scandir", "glob.glob", "glob.glob/2"))
         events, phase = [], ["import"]
@@ -1243,6 +1243,8 @@ class TestSpecRegistryUnit(unittest.TestCase):
         parts = relative.split(os.sep)
         if event == "open":
             return "__pycache__" not in parts and os.path.splitext(path)[1].lower() not in (".py", ".pyc")
+        if parts[0] == "src":  # src/ is an import root: its packages are libraries too
+            return len(parts) > 1 and not os.path.isfile(os.path.join(root, "src", parts[1], "__init__.py"))
         return relative != os.curdir and not os.path.isfile(os.path.join(root, parts[0], "__init__.py"))
 
     @staticmethod
@@ -1462,7 +1464,7 @@ class TestSpecRegistryUnit(unittest.TestCase):
 
         # The hook was live during the import: it saw scenarios/spec being read.
         self.assertTrue(any(
-            event == "open" and path is not None and self._under(path, os.path.join(root, "scenarios"))
+            event == "open" and path is not None and self._under(path, os.path.join(root, "src", "scenarios"))
             and os.path.basename(path).startswith("spec.")
             for event, path in imported
         ), msg="the audit hook did not see scenarios.spec being imported")

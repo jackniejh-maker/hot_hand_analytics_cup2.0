@@ -27,6 +27,7 @@ dashboard = ["streamlit>=1.40"]
 test = ["pytest>=8"]
 
 [tool.setuptools]
+package-dir = { "" = "src", coach_tool = "coach_tool" }
 packages = [
     "ingest", "expected_make", "hotness", "permutation", "scenarios",
     "gravity", "selection", "make_miss", "power", "coach_tool",
@@ -34,6 +35,3 @@ packages = [
 
 [tool.setuptools.package-data]
 ingest = ["*.json"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests", "coach_tool/tests"]

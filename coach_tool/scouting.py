@@ -80,7 +80,7 @@ def load_zone_ability(path: Optional[str] = None) -> pd.DataFrame:
 def load_touch_panel(path: Optional[str] = None) -> pd.DataFrame:
     path = path or TOUCH_PANEL_CSV
     if not os.path.isfile(path):
-        raise _missing(path, "python run_permutation_tracking.py")
+        raise _missing(path, "python scripts/run_permutation_tracking.py")
     return pd.read_csv(path)
 
 

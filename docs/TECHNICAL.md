@@ -6,7 +6,7 @@ Related documents:
 
 - [`docs/SCENARIO_SPEC.md`](SCENARIO_SPEC.md): the frozen scenario specification (SHA-256 `11ca4599…065e0`, checked by `scenarios.spec.spec_hash()`).
 - [`coach_tool/README.md`](../coach_tool/README.md): coach tool rules and validation.
-- [`robustness/README.md`](../robustness/README.md): robustness scripts.
+- [`scripts/robustness/README.md`](../scripts/robustness/README.md): robustness scripts.
 
 ## 1. Data and the shot table (`ingest`)
 
@@ -85,7 +85,7 @@ The 21 primary components are 9 defensive and 12 offensive:
 
 Equivalence margins are 0.10 outcome SD for continuous measures and odds or rate ratios of 0.80 to 1.25 otherwise. Each component is fitted with the controls and fixed effects registered in the specification, with B = 1,000 permutations.
 
-**Two separate Holm corrections** (`scenarios/verdict.py`):
+**Two separate Holm corrections** (`src/scenarios/verdict.py`):
 
 1. **Component level.** Holm runs across the contradiction p-values of all 21 primary components. A component *contradicts* its scenario when its adjusted p ≤ 0.05.
 2. **Scenario level.** Each scenario's p is the largest support p among its primary components, which makes it an intersection-union test. Holm then runs across the six scenario p-values.
@@ -151,7 +151,7 @@ The grid is ±2, 4, 6, 8 and 10 pp, with 500 replications × 2,000 permutations.
 - **Effect parameter.** It shifts the comparison group of each directional primary component of one scenario, in the predicted direction. The shift is in outcome SDs for continuous measures, in log-odds for binary and in log-rate for counts. The grid runs from 0 to 3, with 200 null and 100 alternative replications, B = 300.
 - **Detection.** A normal-approximation p (*z* = estimate / null SD), with Holm across the 12 directional components. Components predicted *no change* or *not lower* cannot be supported at this sample size and are left out.
 
-This is component-level power. Power under the full six-scenario verdict rule was **not** simulated; `power/power.py --joint-verdict` is an option for that.
+This is component-level power. Power under the full six-scenario verdict rule was **not** simulated; `src/power/power.py --joint-verdict` is an option for that.
 
 Detectable sizes (80% power after Holm, on the planted scale):
 
@@ -164,7 +164,7 @@ Detectable sizes (80% power after Holm, on the planted scale):
 
 The recovery ratio is 0.46 to 1.53 depending on the measure. Under the null, single components reject 2.5% to 9% of the time and the Holm family 5%. Neither verdict-level Holm correction fired in any of the 200 null datasets.
 
-**Gravity and passing** (`power/gravity_pass_power.py`). 100 replications, B = 100. Detectable sizes after Holm:
+**Gravity and passing** (`src/power/gravity_pass_power.py`). 100 replications, B = 100. Detectable sizes after Holm:
 
 | Measure | Detectable size |
 |---|---|
@@ -181,5 +181,5 @@ Null rejection is 0% to 5% and recovery 0.78 to 0.91.
 
 ## 9. Robustness and withdrawn results
 
-- **Rolling adjusted-residual slopes (withdrawn).** These are the make-vs-miss secondary slopes over the last 3, 5 and 7 shots and an exponentially weighted average. They are an artifact: permuting outcomes while *p̂* stays fixed rejects 60% to 87% of the time on null data (`robustness/make_miss_rolling_artifact.py`). They are not reported.
-- **Half-blocked permutations.** The half-blocked checks for the shot-level models and the shot-selection models are in `robustness/`.
+- **Rolling adjusted-residual slopes (withdrawn).** These are the make-vs-miss secondary slopes over the last 3, 5 and 7 shots and an exponentially weighted average. They are an artifact: permuting outcomes while *p̂* stays fixed rejects 60% to 87% of the time on null data (`scripts/robustness/make_miss_rolling_artifact.py`). They are not reported.
+- **Half-blocked permutations.** The half-blocked checks for the shot-level models and the shot-selection models are in `scripts/robustness/`.
