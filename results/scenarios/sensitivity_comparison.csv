@@ -1,0 +1,9 @@
+analysis,label,id,primary_result,sensitivity_result,changed
+scenario,anomaly-season_all-chances_frontcourt-clock,A,inconclusive,inconclusive,False
+scenario,anomaly-season_all-chances_frontcourt-clock,B,inconclusive,inconclusive,False
+scenario,anomaly-season_all-chances_frontcourt-clock,C,inconclusive,inconclusive,False
+scenario,anomaly-season_all-chances_frontcourt-clock,D,inconclusive,inconclusive,False
+scenario,anomaly-season_all-chances_frontcourt-clock,E,inconclusive,inconclusive,False
+scenario,anomaly-season_all-chances_frontcourt-clock,F,inconclusive,inconclusive,False
+mechanism,anomaly-season_all-chances_frontcourt-clock,moderate,not_triggered,not_triggered,False
+mechanism,anomaly-season_all-chances_frontcourt-clock,far,not_triggered,not_triggered,False

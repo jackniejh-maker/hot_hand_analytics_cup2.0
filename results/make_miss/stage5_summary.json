@@ -1,0 +1,183 @@
+{
+  "primary": {
+    "observed": -0.02038657740780009,
+    "n_permutations": 10000,
+    "null_mean": -0.004067996209904087,
+    "null_sd": 0.024921296057484884,
+    "null_p2.5": -0.05260416077367946,
+    "null_p97.5": 0.04507963498813549,
+    "empirical_p_value_two_sided": 0.41445855414458554,
+    "empirical_p_value_one_sided": null,
+    "empirical_p_value_rank_based": 0.5106489351064895,
+    "z_like_score": -0.6548046762999256,
+    "n_prev1": 537,
+    "n_prev0": 706,
+    "classification": "A: near the null center -- little evidence of sequential dependence beyond the randomized ordering"
+  },
+  "adjusted_secondary": {
+    "observed": -0.013277582741279985,
+    "n_permutations": 10000,
+    "null_mean": -0.02682404307301787,
+    "null_sd": 0.027177326170381304,
+    "null_p2.5": -0.07967030458845743,
+    "null_p97.5": 0.027594084092749337,
+    "empirical_p_value_two_sided": 0.7657234276572342,
+    "empirical_p_value_one_sided": null,
+    "empirical_p_value_rank_based": 0.6096390360963904,
+    "z_like_score": 0.4984471337177105,
+    "n_prev1_valid": 526,
+    "n_prev0_valid": 693,
+    "classification": "A: near the null center -- little evidence of sequential dependence beyond the randomized ordering"
+  },
+  "streak_secondary": {
+    "streak_2plus": {
+      "observed": 0.015484790407391036,
+      "n_permutations": 10000,
+      "null_mean": -0.003578476085863817,
+      "null_sd": 0.034378934698187265,
+      "null_p2.5": -0.0713820566571155,
+      "null_p97.5": 0.06427450925839927,
+      "empirical_p_value_two_sided": 0.6591340865913409,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.5878412158784122,
+      "z_like_score": 0.5545042817821816
+    },
+    "streak_3plus": {
+      "observed": -0.029063212186637877,
+      "n_permutations": 10000,
+      "null_mean": 0.007507244160840163,
+      "null_sd": 0.05504616506676341,
+      "null_p2.5": -0.10381892863024202,
+      "null_p97.5": 0.11396033708720948,
+      "empirical_p_value_two_sided": 0.6018398160183982,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.508049195080492,
+      "z_like_score": -0.6643597479156471
+    }
+  },
+  "rolling_secondary": {
+    "prior3_adjusted": {
+      "observed": -0.01264579765594883,
+      "n_permutations": 10000,
+      "null_mean": -0.07836739817608808,
+      "null_sd": 0.03252121414197135,
+      "null_p2.5": -0.14290079625189553,
+      "null_p97.5": -0.015801143058919734,
+      "empirical_p_value_two_sided": 0.9818018198180182,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.041695830416958304,
+      "z_like_score": 2.020883975402383
+    },
+    "prior3_raw": {
+      "observed": -0.05614047223686009,
+      "n_permutations": 10000,
+      "null_mean": -0.060040887581077666,
+      "null_sd": 0.030602839809892653,
+      "null_p2.5": -0.11986339098863542,
+      "null_p97.5": 0.00014874388557492183,
+      "empirical_p_value_two_sided": 0.5515448455154485,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.8974102589741025,
+      "z_like_score": 0.1274527255786481
+    },
+    "prior5_adjusted": {
+      "observed": -0.020089452380942084,
+      "n_permutations": 10000,
+      "null_mean": -0.09618439300147338,
+      "null_sd": 0.03278740981545906,
+      "null_p2.5": -0.1615701700328253,
+      "null_p97.5": -0.03284494622983379,
+      "empirical_p_value_two_sided": 0.9915008499150085,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.017298270172982702,
+      "z_like_score": 2.3208585566479547
+    },
+    "prior5_raw": {
+      "observed": -0.07756709643453992,
+      "n_permutations": 10000,
+      "null_mean": -0.07112760726081765,
+      "null_sd": 0.030643936549987413,
+      "null_p2.5": -0.13213912045267545,
+      "null_p97.5": -0.011318972751328205,
+      "empirical_p_value_two_sided": 0.41205879412058793,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.824017598240176,
+      "z_like_score": -0.2101390976064043
+    },
+    "prior7_adjusted": {
+      "observed": -0.01596564713588222,
+      "n_permutations": 10000,
+      "null_mean": -0.09958999085563552,
+      "null_sd": 0.03198433770866351,
+      "null_p2.5": -0.16361718193126712,
+      "null_p97.5": -0.03851552796100073,
+      "empirical_p_value_two_sided": 0.9962003799620038,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.008099190080991902,
+      "z_like_score": 2.614540419172169
+    },
+    "prior7_raw": {
+      "observed": -0.07368445653850404,
+      "n_permutations": 10000,
+      "null_mean": -0.07430965356295442,
+      "null_sd": 0.030064998237360925,
+      "null_p2.5": -0.13429699467850176,
+      "null_p97.5": -0.015671679451137698,
+      "empirical_p_value_two_sided": 0.5048495150484952,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.9904009599040096,
+      "z_like_score": 0.020794846535978354
+    },
+    "ewma_adjusted": {
+      "observed": -0.017397158332309814,
+      "n_permutations": 10000,
+      "null_mean": -0.09757294856837649,
+      "null_sd": 0.03242075743295584,
+      "null_p2.5": -0.1628989128018664,
+      "null_p97.5": -0.03505804720805939,
+      "empirical_p_value_two_sided": 0.9942005799420058,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.011898810118988102,
+      "z_like_score": 2.472977085802679
+    },
+    "ewma_raw": {
+      "observed": -0.07504632234452788,
+      "n_permutations": 10000,
+      "null_mean": -0.07281723497594268,
+      "null_sd": 0.030369636715167604,
+      "null_p2.5": -0.13326442480424958,
+      "null_p97.5": -0.013796913308404851,
+      "empirical_p_value_two_sided": 0.46765323467653236,
+      "empirical_p_value_one_sided": null,
+      "empirical_p_value_rank_based": 0.9352064793520648,
+      "z_like_score": -0.07339855229390724
+    }
+  },
+  "shot_count_distribution": {
+    "n_player_games": 216,
+    "n_player_games_0_or_1_shots": 18,
+    "n_player_games_contributing_pairs": 198,
+    "n_shots_total": 1459,
+    "n_pairs_total": 1243,
+    "shot_count_distribution": {
+      "min": 1,
+      "p25": 4.0,
+      "median": 6.0,
+      "p75": 9.0,
+      "max": 21,
+      "mean": 6.75462962962963
+    }
+  },
+  "synthetic_null_check": {
+    "n_replications": 200,
+    "B_per_replication": 1000,
+    "seed": 20260917,
+    "raw_fraction_below_0.05": 0.065,
+    "adj_fraction_below_0.05": 0.005,
+    "raw_ks_stat": 0.07616383616383615,
+    "raw_ks_pvalue": 0.1865108802039097,
+    "adj_ks_stat": 0.15153346653346655,
+    "adj_ks_pvalue": 0.0001785543258234569,
+    "well_calibrated": true
+  }
+}

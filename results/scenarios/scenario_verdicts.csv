@@ -1,0 +1,7 @@
+scenario_id,name,scenario_p,scenario_p_holm,supported,contradicted,verdict,n_primary,n_passing,n_contradicting,n_insufficient,contradicting_components
+A,Ordinary hot streak,0.7698572799905541,1.0,False,False,inconclusive,4,0,0,0,
+B,Unexpected breakout,0.7517605296585705,1.0,False,False,inconclusive,4,0,0,0,
+C,Delayed defensive recognition,0.4385614385614386,1.0,False,False,inconclusive,4,0,0,0,
+D,Defensive overreaction,0.48151848151848153,1.0,False,False,inconclusive,2,0,0,0,
+E,Confidence without improved efficiency,0.4995004995004995,1.0,False,False,inconclusive,3,1,0,0,
+F,Successful defensive adaptation,0.6589595375722543,1.0,False,False,inconclusive,4,0,0,0,

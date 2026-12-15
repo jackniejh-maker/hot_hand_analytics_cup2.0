@@ -73,7 +73,7 @@ pip install -r requirements.lock.txt && pip install --no-deps -e .
 python run_all.py --quick        # smoke run, about 20 minutes
 python run_all.py                # full analysis
 python run_all.py --with-power   # power simulations and the bounds built on them; tens of hours on 4 cores
-python -m power.readme_figures   # results table output/readme/results_summary.csv, then Figures 1–2 from it
+python -m power.readme_figures --from-results   # Figures 1–2 from the committed results/ tables, no rerun
 python -m pytest
 streamlit run coach_tool/app.py
 ```

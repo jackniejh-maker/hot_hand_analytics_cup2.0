@@ -1,6 +1,7 @@
 """Candidate README exhibits built from the power study outputs.
 
     python -m power.readme_figures [--power-dir output/power] [--out-dir output/readme]
+    python -m power.readme_figures --from-results   # redraw from the committed results/ tables
 
 Writes:
   results_summary.csv          one row per reported measure; the only source of numbers for both figures
@@ -266,8 +267,16 @@ def main(argv=None) -> int:
     p.add_argument("--bounds-dir", default="output/upper_bounds")
     p.add_argument("--out-dir", default="output/readme")
     p.add_argument("--no-coach", action="store_true", help="Skip the coach-tool row (saves a permutation run).")
+    p.add_argument("--from-results", action="store_true",
+                   help="Redraw both figures from the committed results/ tables, without running anything.")
     a = p.parse_args(argv)
     os.makedirs(a.out_dir, exist_ok=True)
+    if a.from_results:
+        summary = pd.read_csv(os.path.join("results", "power", "power_summary.csv"))
+        table = pd.read_csv(os.path.join("results", "readme", "results_summary.csv"))
+        print(power_curve(summary, table, os.path.join(a.out_dir, "power_curve_make_miss.png")))
+        print(estimates_vs_detectable(table, os.path.join(a.out_dir, "estimates_vs_detectable.png")))
+        return 0
     summary = pd.read_csv(os.path.join(a.power_dir, "power_summary.csv"))
     mde = pd.read_csv(os.path.join(a.power_dir, "mde_table.csv"))
     coach = None if a.no_coach else coach_league()

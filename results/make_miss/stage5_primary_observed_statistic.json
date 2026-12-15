@@ -1,0 +1,10 @@
+{
+  "statistic_name": "P(Make_t | Make_t-1) - P(Make_t | Miss_t-1)",
+  "observed_value": -0.02038657740780009,
+  "n_shots_total": 1459,
+  "n_pairs": 1243,
+  "n_player_games": 216,
+  "n_player_games_contributing_pairs": 198,
+  "random_seed": 20260917,
+  "n_permutations": 10000
+}

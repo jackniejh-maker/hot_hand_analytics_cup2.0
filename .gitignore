@@ -38,7 +38,13 @@ Thumbs.db
 .DS_Store
 
 # Every pipeline output is derived from SkillCorner data: never commit it.
-/output/
+/output/*
+!/output/.gitkeep
+
+# Summary-level results from the full run (estimates, verdicts, power and bounds tables; no row-level
+# panels, null draws or tracking-derived data) are committed so the README figures rebuild without a rerun.
+!/results/**/
+!/results/**/*.csv
 /output_*/
 
 *.log

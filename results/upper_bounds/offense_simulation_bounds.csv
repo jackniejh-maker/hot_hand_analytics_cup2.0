@@ -1,0 +1,4 @@
+test,unit,estimate,ney_ci95_low,ney_ci95_high,ney_one_sided95_low,ney_one_sided95_high,ney_status
+stage5.previous_make_vs_miss,pp make rate after make vs after miss,-1.6318581197896,-10.0,4.2727272727272725,-8.714285714285715,3.214285714285714,beyond_grid/ok
+stage48.drive_to_shot,OR per SD of hotness,0.7029883825500299,0.4723665527410147,0.951229424500714,0.4965853037914095,0.9048374180359595,ok/ok
+stage48.dribble_pull_up,OR per SD of hotness,1.496083768167415,1.0071684281941369,2.0137527074704766,1.0437887715175542,1.8221188003905089,ok/ok
