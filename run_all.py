@@ -37,7 +37,8 @@ STEPS = [
 POWER = [("power", ["scripts/run_power.py"], None),
          ("power_gravity_pass", ["-m", "power.gravity_pass_power"], None),
          ("scenario_gravity_bounds", ["scripts/upper_bounds/scenario_gravity_bounds.py"], None),
-         ("offense_simulation_bounds", ["scripts/upper_bounds/offense_bounds.py", "--simulation-only"], None)]
+         ("offense_simulation_bounds", ["scripts/upper_bounds/offense_bounds.py", "--simulation-only"], None),
+         ("readme_figures", ["-m", "power.readme_figures"], None)]
 QUICK_PERMUTATIONS = "99"
 
 

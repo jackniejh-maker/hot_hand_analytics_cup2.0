@@ -3,6 +3,8 @@
     python -m power.readme_figures [--power-dir output/power] [--out-dir output/readme]
 
 Writes:
+  results_summary.csv          one row per reported measure; the only source of numbers for both figures
+                              (plus the power-curve points for Figure 1)
   power_curve_make_miss.png      one power curve: the make-after-make test
   estimates_vs_detectable.png every tested effect next to the smallest effect
                               ten games detect 80% of the time (null-SD units)
@@ -53,15 +55,15 @@ def _style(ax):
     ax.yaxis.label.set_color(INK)
 
 
-def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str,
-                upper_bound: float | None = None) -> str:
-    """Power curve; ``upper_bound`` (pp) shades the planted effects the data rule out (one-sided 95%)."""
+def power_curve(summary: pd.DataFrame, table: pd.DataFrame, out_path: str) -> str:
+    """Figure 1: the power curve from the simulations; estimate and bound come from the results table."""
     d = summary[summary.test_id == "stage5.previous_make_vs_miss"].sort_values("effect_size")
     x = d.effect_size.to_numpy() * 100
     y = d.power_unadjusted.to_numpy()
     lo, hi = d.power_unadjusted_lo.to_numpy(), d.power_unadjusted_hi.to_numpy()
-    # Make-vs-miss stage rows hold the raw statistic; report it bias-corrected like every other estimate.
-    obs = float(mde.loc[mde.test_id == "stage5.previous_make_vs_miss", "observed_recovered_model"].iloc[0]) * 100
+    row = table.set_index("test_id").loc["stage5.previous_make_vs_miss"]
+    obs = float(row.estimate_model) * 100  # bias-corrected, like every other estimate
+    upper_bound = float(row.bound95_one_sided)
 
     fig, ax = plt.subplots(figsize=(7.2, 4.2), dpi=200)
     ax.fill_between(x, lo, hi, color=BLUE, alpha=0.15, lw=0)
@@ -70,7 +72,7 @@ def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str,
     ax.axhline(0.05, color=MUTED, ls=":", lw=1)
     ax.text(0, 0.81, "80% power", ha="center", va="bottom", color=MUTED, fontsize=8.5)
     ax.text(4.5, 0.065, "5% false alarms", ha="center", va="bottom", color=MUTED, fontsize=8.5)
-    if upper_bound is not None and np.isfinite(upper_bound):
+    if np.isfinite(upper_bound):
         ax.axvspan(upper_bound, x.max() + 0.5, color=MUTED, alpha=0.12, lw=0)
         ax.text(upper_bound + 0.25, 0.72, f"Ruled out by the estimate\n(above {upper_bound:+.1f} pp,\none-sided 95%)",
                 color=INK, fontsize=8.5, va="top")
@@ -87,7 +89,7 @@ def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str,
     ax.set_xlabel("True change in make rate after a make (percentage points, planted)")
     ax.set_ylabel("Chance ten games detect it")
     title = ("Ten games often miss a hot hand, but this estimate makes one above 3 points unlikely"
-             if upper_bound is not None and np.isfinite(upper_bound)
+             if np.isfinite(upper_bound)
              else "A real 10-point hot hand would still be missed one time in four")
     ax.set_title(title, loc="left", fontsize=10.5, color=INK)
     ax.grid(axis="y", color=BAND, lw=0.8)
@@ -105,27 +107,58 @@ GRAVITY_ROWS = [
     ("stage47.receiver_choice_all_sets", "Passer picks the hot player*", "Shooter"),
 ]
 
+COACH_ID = "coach.catch_defender_ft.streak2"
 
-def _gravity_rows(gravity_mde: pd.DataFrame | None) -> list[dict]:
-    if gravity_mde is None:
-        return []
-    rows = []
-    for tid, label, fam in GRAVITY_ROWS:
-        m = gravity_mde[gravity_mde.test_id == tid]
-        if m.empty:
+# Side of the one-sided bound that matters for each simulation-bounded offensive test.
+_OFFENSE_SIDE = {"stage5.previous_make_vs_miss": "upper", "stage48.dribble_pull_up": "upper",
+                 "stage48.drive_to_shot": "lower"}
+
+
+def _load_bounds(bounds_dir: str | None) -> dict:
+    """test_id -> (estimate, one-sided 95% bound, side, unit, route), natural units, from output/upper_bounds."""
+    out = {}
+    if not bounds_dir or not os.path.isdir(bounds_dir):
+        return out
+
+    def read(name):
+        p = os.path.join(bounds_dir, name)
+        return pd.read_csv(p) if os.path.exists(p) else None
+
+    off = read("offense_simulation_bounds.csv")
+    if off is not None:
+        for r in off.itertuples():
+            side = _OFFENSE_SIDE.get(r.test, "upper")
+            b = r.ney_one_sided95_high if side == "upper" else r.ney_one_sided95_low
+            out[r.test] = (r.estimate, b, side, r.unit, "power-simulation inversion")
+    for name in ("scenario_bounds.csv", "gravity_pass_bounds.csv"):
+        d = read(name)
+        if d is None:
             continue
-        m = m.iloc[0]
-        sd = float(m.null_sd_model)
-        reached = m.mde_family_80_status in ("ok", "censored_low")
-        mde = float(m.mde_family_80_model) if reached else XLIM * sd
-        rows.append(dict(label=label, family=fam, z=m.observed_effect_model / sd,
-                         lo=m.observed_ci_low_model / sd, hi=m.observed_ci_high_model / sd,
-                         mde=mde / sd, reached=reached))
-    return rows
+        for r in d.itertuples():
+            if pd.isna(r.neyman_bound_natural):
+                continue
+            side = "upper" if r.neyman_bound_natural >= r.estimate else "lower"
+            route = "power-simulation inversion" + ("" if r.neyman_status == "ok" else f" ({r.neyman_status})")
+            out[r.test] = (r.estimate, r.neyman_bound_natural, side, r.unit, route)
+    coach = read("coach_bounds.csv")
+    if coach is not None:
+        c = coach[(coach.unit == "All games") & (coach.metric == "catch_defender_ft") & (coach.hot_rule == "streak2")]
+        if not c.empty:
+            c = c.iloc[0]
+            out[COACH_ID] = (c.estimate_bias_corrected, c.inv_one_sided95_low, "lower", "feet",
+                             "permutation test inversion")
+    return out
 
 
-def estimates_vs_detectable(summary: pd.DataFrame, mde: pd.DataFrame, coach: dict | None, out_path: str,
-                            gravity_mde: pd.DataFrame | None = None) -> str:
+def results_table(summary: pd.DataFrame, mde: pd.DataFrame, coach: dict | None = None,
+                  gravity_mde: pd.DataFrame | None = None, bounds_dir: str | None = None) -> pd.DataFrame:
+    """One row per reported measure: the single source of numbers for both README figures.
+
+    Model-scale columns (estimate, 95% null-based interval, null SD, 80% detectable size) come from the
+    power study's MDE tables; the one-sided 95% bound and the estimate in natural units come from
+    output/upper_bounds when it exists. Figure 2 plots model-scale values divided by the null SD.
+    """
+    bounds = _load_bounds(bounds_dir)
     rows = []
     for tid, label, fam in ROWS:
         m = mde[mde.test_id == tid].iloc[0]
@@ -134,20 +167,55 @@ def estimates_vs_detectable(summary: pd.DataFrame, mde: pd.DataFrame, coach: dic
         lo, hi = m.observed_ci_low_model, m.observed_ci_high_model
         if pd.isna(lo):
             lo, hi = est - 1.96 * sd, est + 1.96 * sd
-        mde_model = m.mde_family_80_model if m.mde_family_80_status == "ok" else np.nan
+        mde_model, mde_nat = m.mde_family_80_model, m.mde_family_80_natural
+        if m.mde_family_80_status != "ok":
+            mde_model = mde_nat = np.nan
         if pd.isna(mde_model) and tid.startswith("stage5"):
-            mde_model = m.mde_unadjusted_80_model
+            mde_model, mde_nat = m.mde_unadjusted_80_model, m.mde_unadjusted_80_natural
         reached = not pd.isna(mde_model)
         if not reached:
             mde_model = summary.loc[summary.test_id == tid, "effect_size"].abs().max()
-        rows.append(dict(label=label, family=fam, z=est / sd, lo=lo / sd, hi=hi / sd,
-                         mde=float(mde_model) / sd, reached=reached))
+        rows.append(dict(test_id=tid, label=label, family=fam, model_unit=m.natural_unit,
+                         estimate_model=est, ci95_low_model=float(lo), ci95_high_model=float(hi), null_sd_model=sd,
+                         mde80_model=float(mde_model), mde80_reached=reached,
+                         mde80_natural=float(mde_nat) if reached else np.nan))
     if coach:
-        rows.insert(3, dict(label="Coach tool: defender distance at the catch*", family="Defence",
-                            z=coach["estimate"] / coach["null_sd"], lo=coach["lo"] / coach["null_sd"],
-                            hi=coach["hi"] / coach["null_sd"], mde=coach["mde"] / coach["null_sd"], reached=True))
-    rows[8:8] = _gravity_rows(gravity_mde)
+        rows.insert(3, dict(test_id=COACH_ID, label="Coach tool: defender distance at the catch*", family="Defence",
+                            model_unit="feet", estimate_model=coach["estimate"], ci95_low_model=coach["lo"],
+                            ci95_high_model=coach["hi"], null_sd_model=coach["null_sd"], mde80_model=coach["mde"],
+                            mde80_reached=True, mde80_natural=coach["mde"]))
+    grav = []
+    if gravity_mde is not None:
+        for tid, label, fam in GRAVITY_ROWS:
+            g = gravity_mde[gravity_mde.test_id == tid]
+            if g.empty:
+                continue
+            g = g.iloc[0]
+            sd = float(g.null_sd_model)
+            reached = g.mde_family_80_status in ("ok", "censored_low")
+            grav.append(dict(test_id=tid, label=label, family=fam, model_unit=g.unit,
+                             estimate_model=float(g.observed_effect_model), ci95_low_model=float(g.observed_ci_low_model),
+                             ci95_high_model=float(g.observed_ci_high_model), null_sd_model=sd,
+                             mde80_model=float(g.mde_family_80_model) if reached else XLIM * sd, mde80_reached=reached,
+                             mde80_natural=float(g.mde_family_80_natural) if reached else np.nan))
+    rows[8:8] = grav
     df = pd.DataFrame(rows)
+    df.insert(3, "evidence", np.where(df.label.str.endswith("*"), "exploratory", "confirmatory"))
+    df["label"] = df.label.str.rstrip("*")
+    for col, i in (("estimate_natural", 0), ("bound95_one_sided", 1), ("bound_side", 2), ("natural_unit", 3),
+                   ("bound_route", 4)):
+        df[col] = [bounds[t][i] if t in bounds else (np.nan if i < 2 else "") for t in df.test_id]
+    return df
+
+
+def estimates_vs_detectable(table: pd.DataFrame, out_path: str) -> str:
+    """Figure 2, drawn only from the results table."""
+    df = pd.DataFrame(dict(
+        label=table.label + np.where(table.evidence == "exploratory", "*", ""), family=table.family,
+        z=table.estimate_model / table.null_sd_model, lo=table.ci95_low_model / table.null_sd_model,
+        hi=table.ci95_high_model / table.null_sd_model,
+        mde=np.where(table.mde80_reached, table.mde80_model / table.null_sd_model, XLIM),
+        reached=table.mde80_reached.astype(bool)))
 
     fig, ax = plt.subplots(figsize=(7.6, 0.36 * len(df) + 1.3), dpi=200)
     yy = np.arange(len(df))[::-1]
@@ -202,17 +270,16 @@ def main(argv=None) -> int:
     os.makedirs(a.out_dir, exist_ok=True)
     summary = pd.read_csv(os.path.join(a.power_dir, "power_summary.csv"))
     mde = pd.read_csv(os.path.join(a.power_dir, "mde_table.csv"))
-    bound_path = os.path.join(a.bounds_dir, "offense_simulation_bounds.csv")
-    bound = None
-    if os.path.exists(bound_path):
-        b = pd.read_csv(bound_path).set_index("test")
-        bound = float(b.loc["stage5.previous_make_vs_miss", "ney_one_sided95_high"])
-    print(power_curve(summary, mde, os.path.join(a.out_dir, "power_curve_make_miss.png"), bound))
     coach = None if a.no_coach else coach_league()
     gravity_path = os.path.join(a.gravity_power_dir, "mde_table.csv")
     gravity_mde = pd.read_csv(gravity_path) if os.path.exists(gravity_path) else None
-    print(estimates_vs_detectable(summary, mde, coach, os.path.join(a.out_dir, "estimates_vs_detectable.png"),
-                                  gravity_mde))
+    table = results_table(summary, mde, coach, gravity_mde, a.bounds_dir)
+    table_path = os.path.join(a.out_dir, "results_summary.csv")
+    table.to_csv(table_path, index=False)
+    print(table_path)
+    table = pd.read_csv(table_path)  # the figures read only what was written
+    print(power_curve(summary, table, os.path.join(a.out_dir, "power_curve_make_miss.png")))
+    print(estimates_vs_detectable(table, os.path.join(a.out_dir, "estimates_vs_detectable.png")))
     return 0
 
 

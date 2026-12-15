@@ -204,7 +204,7 @@ A detectable size says what ten games would *find*. A bound says what the observ
 | Passes to the hot player | odds ratio 1.01 | at most 1.09 to 1.11 per SD | both |
 | Receiver choice | odds ratio 0.99 | at most 1.09 to 1.10 per SD | both |
 
-Where two values are given, quote the larger. Far-above-form contrasts (scenarios B and F) have no useful bound, matching their "detectable size not reached" status.
+Where two values are given, quote the larger. `python -m power.readme_figures` collects the estimate, 95% null-based interval, null SD, 80% detectable size and one-sided bound of every reported measure into `output/readme/results_summary.csv`; both README figures read their numbers from that table. Far-above-form contrasts (scenarios B and F) have no useful bound, matching their "detectable size not reached" status.
 
 **Per defense.** For the coach tool's catch distance after 2+ makes, the one-sided bound on tightening ranges from none (Andorra) to 6.1 ft (Murcia). For most single teams the inverted interval is wider than the null-spread interval the tool displays (Barcelona: −4.0 against −2.3 ft at the lower limit), so the tool's per-team intervals are somewhat optimistic for small samples.
 

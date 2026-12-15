@@ -16,7 +16,7 @@ We measure hotness as **makes above expectation** over a player's earlier shots 
 
 To establish a baseline, we repeatedly shuffle makes and misses within each player's game, preserving their overall shooting results while changing their order. We recompute hotness and rerun the relevant tests for each randomized sequence. Comparing the observed results with this permutation distribution lets us correct for baseline bias and calculate empirical p-values and null-based intervals. Planted-effect simulations show the smallest effect each test detects 80% of the time, and inverting the tests and simulations gives one-sided 95% upper bounds: the largest effect the data still allow.
 
-The make-after-make test and six preregistered offensive and defensive scenarios with 21 primary components are **confirmatory**: hypotheses and procedures were fixed before the results. Everything else, including shot selection, is **exploratory** and generates hypotheses rather than confirming them.
+The make-after-make test and six offensive and defensive scenarios with 21 primary components are **confirmatory**: hypotheses and procedures were fixed and hashed before the run. Everything else, including shot selection, is **exploratory** and generates hypotheses rather than confirming them.
 
 See [`docs/TECHNICAL.md`](docs/TECHNICAL.md) and [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md) for formulas and specifications.
 
@@ -73,7 +73,7 @@ pip install -r requirements.lock.txt && pip install --no-deps -e .
 python run_all.py --quick        # smoke run, about 20 minutes
 python run_all.py                # full analysis
 python run_all.py --with-power   # power simulations and the bounds built on them; tens of hours on 4 cores
-python -m power.readme_figures   # generate Figures 1–2
+python -m power.readme_figures   # results table output/readme/results_summary.csv, then Figures 1–2 from it
 python -m pytest
 streamlit run coach_tool/app.py
 ```
