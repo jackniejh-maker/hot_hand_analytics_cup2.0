@@ -179,7 +179,40 @@ Null rejection is 0% to 5% and recovery 0.78 to 0.91.
 
 **Caveat.** Apart from the planted effect, simulated outcomes are independent. Real outcomes are likely correlated, so every detectable size is optimistic.
 
-## 9. Robustness and withdrawn results
+## 9. Upper bounds: how large could a response be? (`scripts/upper_bounds/`)
+
+A detectable size says what ten games would *find*. A bound says what the observed data *exclude*: the largest effect still consistent with the estimate at the 95% level, one-sided, in the direction a coach would worry about. Outputs go to `output/upper_bounds/`.
+
+**Routes.**
+
+1. **Permutation test inversion** (`coach_bounds.py`, `offense_bounds.py`; the main route, 1,999 permutations). For each candidate shift δ on hot moments, δ is removed and the within-player-game permutation test asks whether what is left still depends on the order of the makes. The 95% set is every δ that is not rejected. The statistic is linear in the values, so one set of permutations serves every δ. The construction builds in the bias correction and needs no normal approximation. For outcomes that themselves set hotness (makes), shifting values that travel with their shot is an approximation, so the simulation route below is the reference there.
+2. **Inverting the power simulations** (`scenario_gravity_bounds.py`, `offense_bounds.py --simulation-only`). For each planted effect the simulations give the distribution of the estimate. The bound is the largest planted effect whose simulated estimates still reach the observed one at least 5% of the time. It is on the planted scale and inherits the simulator's optimism.
+3. **Null-spread interval and TOST.** The 90% null-based interval is also the equivalence (TOST) margin. Dividing its limits by the mean recovery ratio puts them on the planted scale.
+4. **Player-game cluster bootstrap** of the coach statistic, as a cross-check.
+
+**Headline bounds (league-wide, one-sided 95%).**
+
+| Response | Estimate | Bound | Route |
+|---|---|---|---|
+| Make rate after a make vs after a miss | −1.6 pp | **at most +3.2 pp** | simulation inversion; test inversion of the coach statistic gives +3.1 |
+| Defender at the catch after 2+ makes | +0.09 ft (farther) | **at most 0.33 ft closer** | test inversion (bootstrap −0.38 ft, two-sided) |
+| Defender at the shot after 2+ makes | +0.25 ft | at most 0.23 ft closer | test inversion |
+| Shot contested after 2+ makes | +1.7 pp | at most +8.7 pp | test inversion |
+| Defender distance at the shot, late vs early in a hot spell (scenario C) | −0.12 ft | at most 1.5 ft closer (1.9 de-attenuated) | simulation inversion |
+| Denial of a moderately hot player (scenario D) | +0.1 pp | at most +5.0 pp (7.5 de-attenuated) | simulation inversion |
+| Gravity, per SD of hotness | −0.0003 | at most +0.006 to +0.009 pressure units, about 0.1 to 0.2 ft of nearest-defender distance | simulation inversion and null-spread |
+| Passes to the hot player | odds ratio 1.01 | at most 1.09 to 1.11 per SD | both |
+| Receiver choice | odds ratio 0.99 | at most 1.09 to 1.10 per SD | both |
+
+Where two values are given, quote the larger. Far-above-form contrasts (scenarios B and F) have no useful bound, matching their "detectable size not reached" status.
+
+**Per defense.** For the coach tool's catch distance after 2+ makes, the one-sided bound on tightening ranges from none (Andorra) to 6.1 ft (Murcia). For most single teams the inverted interval is wider than the null-spread interval the tool displays (Barcelona: −4.0 against −2.3 ft at the lower limit), so the tool's per-team intervals are somewhat optimistic for small samples.
+
+**Shot selection, cross-checked.** Simulation inversion gives odds ratios of 1.01 to 2.01 for pull-ups and 0.47 to 0.95 for drives (two-sided 95%). Of 45 exploratory test-inversion intervals (`offense_inversion.csv`), five exclude zero against about two expected by chance: longer shots after a make and after 3+ makes, more pull-ups after 2+ makes, more touches ending in a shot after a make, and the defender slightly *farther* at the shot after a make. They are uncorrected and partly within-game drift.
+
+**Caveats.** Bounds are per measure; across about 18 defensive measures one or two would be exceeded by chance (Bonferroni bounds sit about 1.7 times further from the estimate). Inversion assumes a constant shift on hot moments, so a response confined to some teams is diluted in the league figure. The gravity-to-feet translation uses the pressure formula at 6 to 8 ft and is approximate.
+
+## 10. Robustness and withdrawn results
 
 - **Rolling adjusted-residual slopes (withdrawn).** These are the make-vs-miss secondary slopes over the last 3, 5 and 7 shots and an exponentially weighted average. They are an artifact: permuting outcomes while *p̂* stays fixed rejects 60% to 87% of the time on null data (`scripts/robustness/make_miss_rolling_artifact.py`). They are not reported.
 - **Half-blocked permutations.** The half-blocked checks for the shot-level models and the shot-selection models are in `scripts/robustness/`.

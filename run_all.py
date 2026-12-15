@@ -7,7 +7,7 @@ src/ingest/opendata.py). Outputs go to output/<step>/, which is gitignored.
     python run_all.py               # full run, default permutation counts
     python run_all.py --quick       # smoke run with few permutations
     python run_all.py --from make_miss # resume from one step
-    python run_all.py --with-power  # also run the power study (several hours)
+    python run_all.py --with-power  # also run the power studies and the bounds built on them (tens of hours)
 """
 import argparse
 import os
@@ -31,9 +31,13 @@ STEPS = [
     ("scenarios_figures", ["scripts/run_scenarios_figures.py"], None),
     ("hotness_defender_distance", ["scripts/run_hotness_defender_distance.py"], None),
     ("coach_tool", ["-m", "coach_tool.report"], "--permutations"),
+    ("coach_bounds", ["scripts/upper_bounds/coach_bounds.py"], "--permutations"),
+    ("offense_bounds", ["scripts/upper_bounds/offense_bounds.py"], "--permutations"),
 ]
 POWER = [("power", ["scripts/run_power.py"], None),
-         ("power_gravity_pass", ["-m", "power.gravity_pass_power"], None)]
+         ("power_gravity_pass", ["-m", "power.gravity_pass_power"], None),
+         ("scenario_gravity_bounds", ["scripts/upper_bounds/scenario_gravity_bounds.py"], None),
+         ("offense_simulation_bounds", ["scripts/upper_bounds/offense_bounds.py", "--simulation-only"], None)]
 QUICK_PERMUTATIONS = "99"
 
 

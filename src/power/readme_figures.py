@@ -53,7 +53,9 @@ def _style(ax):
     ax.yaxis.label.set_color(INK)
 
 
-def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str) -> str:
+def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str,
+                upper_bound: float | None = None) -> str:
+    """Power curve; ``upper_bound`` (pp) shades the planted effects the data rule out (one-sided 95%)."""
     d = summary[summary.test_id == "stage5.previous_make_vs_miss"].sort_values("effect_size")
     x = d.effect_size.to_numpy() * 100
     y = d.power_unadjusted.to_numpy()
@@ -68,6 +70,10 @@ def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str) -> str:
     ax.axhline(0.05, color=MUTED, ls=":", lw=1)
     ax.text(0, 0.81, "80% power", ha="center", va="bottom", color=MUTED, fontsize=8.5)
     ax.text(4.5, 0.065, "5% false alarms", ha="center", va="bottom", color=MUTED, fontsize=8.5)
+    if upper_bound is not None and np.isfinite(upper_bound):
+        ax.axvspan(upper_bound, x.max() + 0.5, color=MUTED, alpha=0.12, lw=0)
+        ax.text(upper_bound + 0.25, 0.72, f"Ruled out by the estimate\n(above {upper_bound:+.1f} pp,\none-sided 95%)",
+                color=INK, fontsize=8.5, va="top")
     ax.axvline(obs, color=RED, lw=1.4)
     ax.text(obs + 0.3, 0.95, f"Estimate: {obs:+.1f} pp", color=RED, fontsize=8.5, va="top")
     for xi, yi in zip(x, y):
@@ -80,8 +86,10 @@ def power_curve(summary: pd.DataFrame, mde: pd.DataFrame, out_path: str) -> str:
     ax.set_yticklabels([f"{t:.0%}" for t in ax.get_yticks()])
     ax.set_xlabel("True change in make rate after a make (percentage points, planted)")
     ax.set_ylabel("Chance ten games detect it")
-    ax.set_title("A real 10-point hot hand would still be missed one time in four",
-                 loc="left", fontsize=11, color=INK)
+    title = ("Ten games often miss a hot hand, but this estimate makes one above 3 points unlikely"
+             if upper_bound is not None and np.isfinite(upper_bound)
+             else "A real 10-point hot hand would still be missed one time in four")
+    ax.set_title(title, loc="left", fontsize=10.5, color=INK)
     ax.grid(axis="y", color=BAND, lw=0.8)
     _style(ax)
     fig.tight_layout()
@@ -187,13 +195,19 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--power-dir", default="output/power")
     p.add_argument("--gravity-power-dir", default="output/power_gravity_pass")
+    p.add_argument("--bounds-dir", default="output/upper_bounds")
     p.add_argument("--out-dir", default="output/readme")
     p.add_argument("--no-coach", action="store_true", help="Skip the coach-tool row (saves a permutation run).")
     a = p.parse_args(argv)
     os.makedirs(a.out_dir, exist_ok=True)
     summary = pd.read_csv(os.path.join(a.power_dir, "power_summary.csv"))
     mde = pd.read_csv(os.path.join(a.power_dir, "mde_table.csv"))
-    print(power_curve(summary, mde, os.path.join(a.out_dir, "power_curve_make_miss.png")))
+    bound_path = os.path.join(a.bounds_dir, "offense_simulation_bounds.csv")
+    bound = None
+    if os.path.exists(bound_path):
+        b = pd.read_csv(bound_path).set_index("test")
+        bound = float(b.loc["stage5.previous_make_vs_miss", "ney_one_sided95_high"])
+    print(power_curve(summary, mde, os.path.join(a.out_dir, "power_curve_make_miss.png"), bound))
     coach = None if a.no_coach else coach_league()
     gravity_path = os.path.join(a.gravity_power_dir, "mde_table.csv")
     gravity_mde = pd.read_csv(gravity_path) if os.path.exists(gravity_path) else None
