@@ -12,7 +12,7 @@ All calibration fitting must be leakage-safe: never fit the mapping using
 shots from the game being scored. This module exposes both an in-sample
 fit (fit_all, for descriptive inspection of the shotQuality/outcome
 relationship) and fold-respecting fit/predict helpers meant to be driven
-from expected_make.cv.leave_one_game_out (or, in the interim, the diagnostic
+from expected_make.cv.leave_one_game_out (or the diagnostic fallback
 K-fold) so the actual calibrated predictions used for evaluation are
 always out-of-fold.
 """

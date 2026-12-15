@@ -1,15 +1,11 @@
 """
 Baseline interpretable logistic model.
 
-`statsmodels` is not installed in this environment and there is no network
-access to install it (same documented constraint as the ingest stage's
-pyarrow/pytest substitutions). Rather than lose the interpretable
-coefficient table (standard errors, z, p-values) that statsmodels would
-normally give for free, we fit with sklearn's unpenalized LogisticRegression
-and compute the classical maximum-likelihood covariance matrix ourselves
-from the Fisher information (X^T W X, W = diag(p(1-p))) -- this is the
-textbook formula and reproduces statsmodels' output for a plain (non-
-regularized) logistic fit up to solver tolerance.
+Fits sklearn's unpenalized LogisticRegression and computes the classical
+maximum-likelihood covariance matrix from the Fisher information
+(X^T W X, W = diag(p(1-p))), giving the coefficient table (standard errors,
+z, p-values) without statsmodels. This is the textbook formula and matches
+statsmodels for a plain (non-regularized) logistic fit up to solver tolerance.
 """
 from __future__ import annotations
 
