@@ -34,7 +34,6 @@ ROWS = [
     ("stage5.previous_make_vs_miss", "Make rate after a make vs a miss", "Shooter"),
     ("stage48.dribble_pull_up", "More pull-ups when hot*", "Shooter"),
     ("stage48.drive_to_shot", "Fewer drives when hot*", "Shooter"),
-    ("C.shot_defender_distance.late_vs_early", "Defender distance at the shot", "Defence"),
     ("C.contested.late_vs_early", "Shot contested", "Defence"),
     ("D.denial_share.moderate_vs_reference", "Denial of the hot player", "Defence"),
     ("D.any_touch.moderate_vs_reference", "Hot player gets a touch", "Defence"),
@@ -118,6 +117,11 @@ GRAVITY_ROWS = [
 ]
 
 COACH_ID = "coach.catch_defender_ft.streak2"
+# Coach-tool league rows (after 2+ makes), from output/upper_bounds/coach_bounds.csv: metric, test_id, label.
+COACH_ROWS = [
+    ("catch_defender_ft", COACH_ID, "Coach tool: defender distance at the catch*"),
+    ("shot_defender_ft", "coach.shot_defender_ft.streak2", "Coach tool: defender distance at the shot*"),
+]
 
 def _load_bounds(bounds_dir: str | None) -> dict:
     """test_id -> bounds on both sides, from output/upper_bounds.
@@ -158,12 +162,14 @@ def _load_bounds(bounds_dir: str | None) -> dict:
                                 r.bound95_upper_model, r.unit, r.bound_route_lower, r.bound_route_upper)
     coach = read("coach_bounds.csv")
     if coach is not None:
-        c = coach[(coach.unit == "All games") & (coach.metric == "catch_defender_ft") & (coach.hot_rule == "streak2")]
-        if not c.empty:
+        for metric, tid, _ in COACH_ROWS:
+            c = coach[(coach.unit == "All games") & (coach.metric == metric) & (coach.hot_rule == "streak2")]
+            if c.empty:
+                continue
             c = c.iloc[0]
             route = "permutation test inversion"
-            out[COACH_ID] = entry(c.estimate_bias_corrected, c.inv_one_sided95_low, c.inv_one_sided95_high,
-                                  c.inv_one_sided95_low, c.inv_one_sided95_high, "feet", route, route)
+            out[tid] = entry(c.estimate_bias_corrected, c.inv_one_sided95_low, c.inv_one_sided95_high,
+                             c.inv_one_sided95_low, c.inv_one_sided95_high, "feet", route, route)
     return out
 
 
@@ -198,10 +204,10 @@ def results_table(summary: pd.DataFrame, mde: pd.DataFrame, coach: dict | None =
                          mde80_model=float(mde_model), mde80_reached=reached,
                          mde80_natural=float(mde_nat) if reached else np.nan))
     if coach:
-        rows.insert(3, dict(test_id=COACH_ID, label="Coach tool: defender distance at the catch*", family="Defence",
-                            model_unit="feet", estimate_model=coach["estimate"], ci95_low_model=coach["lo"],
-                            ci95_high_model=coach["hi"], null_sd_model=coach["null_sd"], mde80_model=coach["mde"],
-                            mde80_reached=True, mde80_natural=coach["mde"]))
+        rows[3:3] = [dict(test_id=tid, label=label, family="Defence", model_unit="feet",
+                          estimate_model=c["estimate"], ci95_low_model=c["lo"], ci95_high_model=c["hi"],
+                          null_sd_model=c["null_sd"], mde80_model=c["mde"], mde80_reached=True, mde80_natural=c["mde"])
+                     for tid, label, c in coach]
     grav = []
     if gravity_mde is not None:
         for tid, label, fam in GRAVITY_ROWS:
@@ -343,18 +349,23 @@ def estimates_vs_detectable(table: pd.DataFrame, out_path: str) -> str:
     return out_path
 
 
-def coach_league(n_permutations: int = 999) -> dict | None:
-    try:
-        from coach_tool.defense_response import METRICS, build_rows, defensive_response, load_shots
-    except ImportError:
+def coach_league(bounds_dir: str) -> list | None:
+    """League-wide coach-tool rows (after 2+ makes) from coach_bounds.csv: estimate, 95% null-based
+    interval, null SD and detectable size, as (test_id, label, values)."""
+    path = os.path.join(bounds_dir, "coach_bounds.csv")
+    if not os.path.exists(path):
         return None
-    shots = load_shots()
-    metric = METRICS["catch_defender_ft"]
-    res = defensive_response(build_rows(metric, shots), shots, metric, by="league", rule="streak2",
-                             n_permutations=n_permutations)
-    r = res.iloc[0]
-    return dict(estimate=float(r.estimate), lo=float(r.ci95_low), hi=float(r.ci95_high),
-                mde=float(r.mde_80), null_sd=float(r.mde_80) / 2.8)
+    cb = pd.read_csv(path)
+    out = []
+    for metric, tid, label in COACH_ROWS:
+        c = cb[(cb.unit == "All games") & (cb.metric == metric) & (cb.hot_rule == "streak2")]
+        if c.empty:
+            continue
+        c = c.iloc[0]
+        out.append((tid, label, dict(estimate=float(c.estimate_bias_corrected), lo=float(c.nullspread_ci95_low),
+                                     hi=float(c.nullspread_ci95_high), null_sd=float(c.null_sd),
+                                     mde=float(c.mde80_planted))))
+    return out or None
 
 
 def main(argv=None) -> int:
@@ -363,7 +374,7 @@ def main(argv=None) -> int:
     p.add_argument("--gravity-power-dir", default="output/power_gravity_pass")
     p.add_argument("--bounds-dir", default="output/upper_bounds")
     p.add_argument("--out-dir", default="output/readme")
-    p.add_argument("--no-coach", action="store_true", help="Skip the coach-tool row (saves a permutation run).")
+    p.add_argument("--no-coach", action="store_true", help="Leave out the coach-tool rows.")
     p.add_argument("--from-results", action="store_true",
                    help="Redraw both figures from the committed results/ tables, without running anything.")
     a = p.parse_args(argv)
@@ -376,7 +387,7 @@ def main(argv=None) -> int:
         return 0
     summary = pd.read_csv(os.path.join(a.power_dir, "power_summary.csv"))
     mde = pd.read_csv(os.path.join(a.power_dir, "mde_table.csv"))
-    coach = None if a.no_coach else coach_league()
+    coach = None if a.no_coach else coach_league(a.bounds_dir)
     gravity_path = os.path.join(a.gravity_power_dir, "mde_table.csv")
     gravity_mde = pd.read_csv(gravity_path) if os.path.exists(gravity_path) else None
     table = results_table(summary, mde, coach, gravity_mde, a.bounds_dir)

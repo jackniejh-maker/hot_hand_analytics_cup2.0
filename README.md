@@ -1,83 +1,72 @@
-# Hot Hand or Hot Take? What Ten ACB Games Can and Cannot Tell a Coach
+# Hot hand or hot take? What ten ACB games can and cannot tell a coach
 
-**When a player gets hot, who on the floor actually changes?** We examine three possibilities: the shooter shoots better, the defense guards them differently, or teammates pass to them more often.
+**When a player gets hot, who changes: the shooter, defense or teammates?** Across ten ACB 2025–26 games, we are able to constrain some large league-wide responses: one-sided 95% bounds limit the next-shot make-rate change after a make to −8.7 to +3.2 percentage points, and catch-distance tightening after two makes to at most 0.33 ft. One exploratory pattern also appears: hot players take more pull-ups and fewer drives.
 
-**Finding.** Across ten ACB games, we find no detectable make-after-make advantage, systematic defensive response, or change in passing. Power simulations show that this sample cannot reliably identify smaller effects, but the data do cap how large a response could be: a make lifts the next shot's make rate by at most about 3 points, and the nearest defender at the catch closes in by at most a third of a foot. One exploratory signal remains: hot players take more pull-ups and fewer drives.
+## Data
 
-## Data and Motivation
+SkillCorner event data and 25 fps tracking from ten games: 1,459 shots across 216 player-games (about seven attempts each), plus season aggregates for player context.
 
-We use SkillCorner ACB 2025–26 event and 25 fps tracking data for ten games (1,459 shots across 216 player-games), alongside season aggregates.
+## Method
 
-Shooting streaks happen, and we explore how players and opponents react. With ~7 shots per player-game, we report what the data shows and what it can reliably detect.
+Hotness measures **makes above expectation** over a player's earlier shots in the game. Expected make probabilities come from SkillCorner's shot-quality score, validated against outcomes. Twenty-six shots lack a score and contribute no expected-shot residual.
 
-## How We Tested It
+To establish a baseline, we repeatedly shuffle shots within each player-game, then recompute hotness and rerun the relevant tests for each randomized sequence. Comparing observed results with this permutation distribution lets us correct for baseline bias and calculate empirical p-values and null-based intervals.
 
-We measure hotness as **makes above expectation** over a player's earlier shots in the game. Expected make probabilities come from SkillCorner's shot-quality score, validated against outcomes. Twenty-six shots lack a score and contribute no expected-shot residual.
+**Detection and bounds.** We plant effects of known size into simulated copies of the data (for example, a make raising the next shot's make rate by 4 points) and count how often the analysis finds them. The 80% detection threshold is the smallest effect found in at least 80% of simulations. Bounds reverse the question: a candidate effect is ruled out (one-sided 95%) if fewer than 5% of simulations with it are as compatible with the observed estimate. The smallest and largest remaining effects are the bounds, set separately for each measure.
 
-To establish a baseline, we repeatedly shuffle makes and misses within each player's game, preserving their overall shooting results while changing their order. We recompute hotness and rerun the relevant tests for each randomized sequence. Comparing the observed results with this permutation distribution lets us correct for baseline bias and calculate empirical p-values and null-based intervals. Planted-effect simulations show the smallest effect each test detects 80% of the time, and inverting the tests and simulations gives one-sided 95% upper bounds: the largest effect the data still allow.
+Analysis include confirmatory tests, where procedures were frozen and hashed before analysis. Shot selection, gravity, passing and shot distance are exploratory, generating hypotheses but were not predetermined. See [`docs/TECHNICAL.md`](docs/TECHNICAL.md) and [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md).
 
-The make-after-make test and six offensive and defensive scenarios with 21 primary components are **confirmatory**: hypotheses and procedures were fixed and hashed before the run. Everything else, including shot selection, is **exploratory** and generates hypotheses rather than confirming them.
-
-See [`docs/TECHNICAL.md`](docs/TECHNICAL.md) and [`docs/SCENARIO_SPEC.md`](docs/SCENARIO_SPEC.md) for formulas and specifications.
-
-## Does the Shooter Get Better?
+## Does the “hot hand” exist?
 
 ![Power curve for the make-after-make test](figures/power_curve_make_miss.png)
 
-**Figure 1.** Detection power for the make-after-make test; grey: effects the estimate rules out.
+**Figure 1.** Detection power for planted make-after-make effects. The band shows simulation uncertainty; red marks the observed estimate. Shading marks increases above the one-sided 95% upper bound.
 
-To simulate, each shot's make probability shifts with the surprise of the previous outcome. A planted 10-point conditional make-rate gap was detected 78% of the time; a 4-point gap, only 19%. Thus, even a 10-point effect would be missed about one time in four.
+After a make, players shot 1.6 percentage points worse than after a miss (p = 0.51; 95% null-based interval −6.5 to +3.3), with bounds −8.7 to +3.2 points, indicating no significant advantage in make-rate after a make. A 10-point effect would be detected only 78% of the time.
 
-What we detected in the data was that after a make, players shot 1.6 percentage points worse than after a miss (p = 0.51; 95% null-based interval −6.5 to +3.3): an inconclusive result. It does exclude a large hot hand: a make lifts the next shot by at most 3.2 points (one-sided 95%, shaded).
+![Selected tested effects against what ten games can detect](figures/estimates_vs_detectable.png)
 
-## What Changes When a Player Gets Hot?
+**Figure 2.** Dots: estimates; solid lines: 95% null-based intervals; grey bands: effects detectable 80% of the time; hatched areas: thresholds not reached. Red ticks: one-sided 95% bounds. Open circles and dashed lines: shot-quality estimates with distance held fixed. Blue: defense; black: shooter or teammate. No band means no power simulation was run.
 
-![Every tested effect against what ten games can detect](figures/estimates_vs_detectable.png)
+**Defense.** No defensive measure changed by more than chance; none of the confirmatory defensive tests survives Holm correction. The bounds give the range of responses the data still allow. Three rows of Figure 2 carry the main findings:
 
-**Figure 2.** Main findings across shooting, shot selection, defensive attention and passing. Open circles repeat the shot-quality tests with shot distance held fixed.
+- **Coach tool: defender distance at the catch**: +0.09 ft; bounds −0.33 to +0.50 ft. This bounds the defensive reaction at the point of receiving the ball
+- **Coach tool: defender distance at the shot**: +0.30 ft; bounds −0.16 to +0.78 ft. This bounds the defensive change at the moment of the shot
+- **Denial of the hot player** (share of time a defender sits in the passing lane while a teammate holds the ball): +0.1 points; bounds −7.1 to +5.0 points.
 
-Each row is one measure: the dot is the estimated change, the line its 95% null-based interval, and the grey band the change this dataset detects 80% of the time (hatched: never reached). No estimate reaches its band.
+Contests and touches tell the same story. Ten games rule out a large league-wide tightening at the catch, but not a modest one at the shot.
 
-### Do Defenses React?
+**Attention and passing.** Gravity is the pressure from all five defenders minus what the player's position and situation predict, using a model fit on the other nine games. Extra gravity is at most 0.006–0.009 pressure units per SD of hotness.
 
-We tested six possible ways defenses and offenses might respond to a hot player. After accounting for the number of tests, none of the six scenarios was confirmed, nor did any individual result clearly contradict its predicted pattern.
+Teammates were similarly no more likely to pass to a player simply because they had been shooting above expectation, tracked by number of passes and likelihood of receiving a pass when open. Bounds on pass-receipt and receiver-choice odds ratios are 0.92–1.09 and 0.89–1.09.
 
-We find no reliable evidence that defenses adjust their coverage when a player gets hot. However, the sample could only reliably detect relatively large changes. For example, a change of about 3.8 ft in defender distance at the shot would have been needed for reliable detection. The bounds are tighter where the data are richest: after two straight makes, the nearest defender at the catch moves at most 0.33 ft closer. A late-recognition tightening at the shot of up to 1.5 ft, or 5 points more denial, cannot be excluded.
+**Shooter decisions and shot distance.** An exploratory pattern appeared in shot selection: hot players had 50% higher odds of taking a pull-up and 30% lower odds of driving. However, both effects weaken when comparing shots within each half of a game, so there may be an effect related to time.
 
-### Does the Hot Player Draw More Attention?
+Shot quality drops after a streak, mostly because shots get longer. After three or more makes, shots are 3.5 ft longer (at least 1.4 ft, one-sided 95%), and after a single make 1.1 ft longer. Holding distance fixed shrinks the quality drop after 3+ makes from −4.1 to −1.2 pp. We conclude hot shooters take longer shots, even though defense is not tighter.
 
-To measure defensive attention, we tracked the positions of all five defenders and compared their combined pressure with what we would expect given the player's position and the situation, trained on all players in the other 9 games. We found no clear increase in extra defensive attention. 
-Teammates were similarly no more likely to pass to a player simply because they had been shooting above expectation, tracked by number of passes and likelihood of receiving a pass when open. Per SD of hotness, the data rule out extra pressure worth more than about 0.2 ft of defender distance, and pass odds more than about 10% higher.
+## From research to coaching
 
-### Do Shooters Change Their Own Decisions?
-
-An exploratory pattern appeared in shot selection: hot players had 50% higher odds of taking a pull-up and 30% lower odds of driving. However, both effects weaken when comparing shots within each half of a game, so there may be an effect related to time.
-
-Shot quality (the expected make rate of the shot taken) only ever drops after a streak, and longer shots explain most of that drop. After three or more makes, shots are 3.5 ft longer (at least 1.4 ft, one-sided 95%), and after a single make 1.1 ft longer. Holding shot distance fixed shrinks the quality drop after 3+ makes from −4.1 to −1.2 pp, and in the shot-context model from −0.73 to −0.06 pp per SD of streak (distance and shot clock held fixed), about 90% explained. In scenario E it explains about a third (−4.2 to −2.9 pp). None of these drops is significant once distance is held fixed (Figure 2, open circles).
-
-## From Research to Coaching
-
-`coach_tool/` provides a dashboard and CLI report classifying results as **responds**, **no change detected**, or **too little data to tell** (4% false-alarm rate in null tests).
-
-Descriptive scouting views include evaluating run shot quality, streak statistical significance, and individual defender catch coverage versus league expectations.
+`coach_tool/` provides a Streamlit dashboard and CLI to test defensive responses after consecutive makes and classify them as **responds**, **no change detected**, or **too little data to tell**. With one or two games per team, results are too uncertain for team-specific conclusions. Scouting views distinguish easy looks from tough shot-making and compare streaks with independent-shooting expectations.
 
 ## Limitations
 
-The results are observational. Simulated outcomes are independent apart from the planted effect, so detectable sizes may be optimistic if real outcomes are correlated. Help defense is measured by proximity, not defensive intent. The coach tool's per-team intervals use the null spread and are somewhat narrow for single teams; test-inversion bounds per team are in [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
+The data are observational. Simulations assume independent outcomes apart from the planted effect, so serial correlation could make bounds optimistic. Inversion assumes a constant shift on hot moments; team-specific responses can be diluted in league-wide estimates. Gravity measures proximity-based pressure, not intent.
 
-## Reproducibility and open source
+## Reproduce
 
-Tested with Python 3.14
+Tested with Python 3.14. Data are read from a pinned SkillCorner public-repository commit and verified by file size and hash; data and generated outputs are not committed.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.lock.txt && pip install --no-deps -e .
-python run_all.py --quick        # smoke run, about 20 minutes
+python run_all.py --quick        # smoke run; not for reporting
 python run_all.py                # full analysis
-python run_all.py --with-power   # power simulations and the bounds built on them; tens of hours on 4 cores
-python -m power.readme_figures --from-results   # Figures 1–2 from the committed results/ tables, no rerun
+python run_all.py --with-power   # power simulations and bounds; long-running
+python -m power.readme_figures --from-results --out-dir figures
 python -m pytest
 streamlit run coach_tool/app.py
 ```
 
-`requirements.lock.txt` pins versions; `pyproject.toml` specifies dependency ranges. The permutation engine, frozen-spec verdicts, gravity model and coach tool are designed for compatible SkillCorner basketball releases. Code is MIT-licensed. Libraries: NumPy, pandas, SciPy, scikit-learn, matplotlib and Streamlit. AI coding assistants helped write code; I checked the results.
+`requirements.lock.txt` pins versions; `pyproject.toml` specifies ranges. MIT-licensed; libraries: NumPy, pandas, SciPy, scikit-learn, matplotlib and Streamlit. AI coding assistants helped write code; I checked the results.
+
+Aggregate results: [`results/`](results/), including [`results/readme/results_summary.csv`](results/readme/results_summary.csv).
