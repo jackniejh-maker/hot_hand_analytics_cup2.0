@@ -47,4 +47,13 @@ Thumbs.db
 !/results/**/*.csv
 /output_*/
 
+# Inputs read directly by coach_tool.
+!/output/hotness/
+!/output/permutation_tracking/
+/output/hotness/*
+/output/permutation_tracking/*
+!/output/hotness/stage4_hotness_dataset.csv
+!/output/hotness/stage4_player_ability_by_zone.csv
+!/output/permutation_tracking/touch_panel.csv
+
 *.log
