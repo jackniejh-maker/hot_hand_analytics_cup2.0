@@ -9,7 +9,7 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "upper_bounds"))
 
 from coach_bounds import invert, pg_sums  # noqa: E402
-from scenario_gravity_bounds import neyman_bound  # noqa: E402
+from scenario_gravity_bounds import neyman_bound, two_sided_bounds  # noqa: E402
 
 
 class TestPlayerGameSums(unittest.TestCase):
@@ -66,6 +66,23 @@ class TestNeymanBound(unittest.TestCase):
         bound, status = neyman_bound(sims, observed=0.0, sign=1.0)
         self.assertEqual(status, "beyond_grid")
         self.assertEqual(bound, 0.1)
+
+
+class TestTwoSidedBounds(unittest.TestCase):
+    def test_simulation_side_and_deattenuated_other_side(self):
+        # Hypothesised decrease: the lower limit is the simulation bound; the upper limit is the
+        # 90% null-spread limit divided by the recovery ratio.
+        out = two_sided_bounds(est=0.1, sd=1.0, rec=0.5, sign=-1.0, neyman_model=-2.0, neyman_status="ok")
+        self.assertEqual(out["lower"], -2.0)
+        self.assertAlmostEqual(out["upper"], (0.1 + 1.6448536269514722) / 0.5)
+        self.assertEqual(out["route_lower"], "power-simulation inversion")
+        self.assertEqual(out["route_upper"], "null spread, de-attenuated")
+
+    def test_no_direction_uses_the_null_spread_on_both_sides(self):
+        out = two_sided_bounds(est=0.0, sd=1.0, rec=float("nan"), sign=0.0)
+        self.assertAlmostEqual(out["lower"], -1.6448536269514722)
+        self.assertAlmostEqual(out["upper"], 1.6448536269514722)
+        self.assertEqual(out["route_lower"], "null spread")
 
 
 if __name__ == "__main__":

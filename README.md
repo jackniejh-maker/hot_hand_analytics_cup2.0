@@ -34,7 +34,7 @@ What we detected in the data was that after a make, players shot 1.6 percentage 
 
 ![Every tested effect against what ten games can detect](figures/estimates_vs_detectable.png)
 
-**Figure 2.** Main findings across shooting, shot selection, defensive attention and passing.
+**Figure 2.** Main findings across shooting, shot selection, defensive attention and passing. Open circles repeat the shot-quality tests with shot distance held fixed.
 
 Each row is one measure: the dot is the estimated change, the line its 95% null-based interval, and the grey band the change this dataset detects 80% of the time (hatched: never reached). No estimate reaches its band.
 
@@ -52,6 +52,8 @@ Teammates were similarly no more likely to pass to a player simply because they 
 ### Do Shooters Change Their Own Decisions?
 
 An exploratory pattern appeared in shot selection: hot players had 50% higher odds of taking a pull-up and 30% lower odds of driving. However, both effects weaken when comparing shots within each half of a game, so there may be an effect related to time.
+
+Shot quality (the expected make rate of the shot taken) only ever drops after a streak, and longer shots explain most of that drop. After three or more makes, shots are 3.5 ft longer (at least 1.4 ft, one-sided 95%), and after a single make 1.1 ft longer. Holding shot distance fixed shrinks the quality drop after 3+ makes from −4.1 to −1.2 pp, and in the shot-context model from −0.73 to −0.06 pp per SD of streak (distance and shot clock held fixed), about 90% explained. In scenario E it explains about a third (−4.2 to −2.9 pp). None of these drops is significant once distance is held fixed (Figure 2, open circles).
 
 ## From Research to Coaching
 

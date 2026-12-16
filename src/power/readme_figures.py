@@ -64,7 +64,8 @@ def power_curve(summary: pd.DataFrame, table: pd.DataFrame, out_path: str) -> st
     lo, hi = d.power_unadjusted_lo.to_numpy(), d.power_unadjusted_hi.to_numpy()
     row = table.set_index("test_id").loc["stage5.previous_make_vs_miss"]
     obs = float(row.estimate_model) * 100  # bias-corrected, like every other estimate
-    upper_bound = float(row.bound95_one_sided)
+    lower_bound = float(row.get("bound95_lower", np.nan))
+    upper_bound = float(row.get("bound95_upper", np.nan))
 
     fig, ax = plt.subplots(figsize=(7.2, 4.2), dpi=200)
     ax.fill_between(x, lo, hi, color=BLUE, alpha=0.15, lw=0)
@@ -75,8 +76,12 @@ def power_curve(summary: pd.DataFrame, table: pd.DataFrame, out_path: str) -> st
     ax.text(4.5, 0.065, "5% false alarms", ha="center", va="bottom", color=MUTED, fontsize=8.5)
     if np.isfinite(upper_bound):
         ax.axvspan(upper_bound, x.max() + 0.5, color=MUTED, alpha=0.12, lw=0)
-        ax.text(upper_bound + 0.25, 0.72, f"Ruled out by the estimate\n(above {upper_bound:+.1f} pp,\none-sided 95%)",
+        ax.text(upper_bound + 0.25, 0.72, f"Ruled out:\nhot hand above\n{upper_bound:+.1f} pp",
                 color=INK, fontsize=8.5, va="top")
+    if np.isfinite(lower_bound) and lower_bound > x.min() - 0.5:
+        ax.axvspan(x.min() - 0.5, lower_bound, color=MUTED, alpha=0.12, lw=0)
+        ax.text(lower_bound + 0.25, 0.97, f"\u2190 Ruled out: cold hand\nbelow {lower_bound:+.1f} pp",
+                color=INK, fontsize=8.5, va="top", ha="left")
     ax.axvline(obs, color=RED, lw=1.4)
     ax.text(obs + 0.3, 0.95, f"Estimate: {obs:+.1f} pp", color=RED, fontsize=8.5, va="top")
     for xi, yi in zip(x, y):
@@ -89,9 +94,13 @@ def power_curve(summary: pd.DataFrame, table: pd.DataFrame, out_path: str) -> st
     ax.set_yticklabels([f"{t:.0%}" for t in ax.get_yticks()])
     ax.set_xlabel("True change in make rate after a make (percentage points, planted)")
     ax.set_ylabel("Chance ten games detect it")
-    title = ("Ten games often miss a hot hand, but this estimate makes one above 3 points unlikely"
-             if np.isfinite(upper_bound)
-             else "A real 10-point hot hand would still be missed one time in four")
+    if np.isfinite(upper_bound) and np.isfinite(lower_bound):
+        title = (f"Ten games often miss a hot hand, but the data bound it: {lower_bound:+.1f} to "
+                 f"{upper_bound:+.1f} points")
+    elif np.isfinite(upper_bound):
+        title = "Ten games often miss a hot hand, but this estimate makes one above 3 points unlikely"
+    else:
+        title = "A real 10-point hot hand would still be missed one time in four"
     ax.set_title(title, loc="left", fontsize=10.5, color=INK)
     ax.grid(axis="y", color=BAND, lw=0.8)
     _style(ax)
@@ -110,13 +119,14 @@ GRAVITY_ROWS = [
 
 COACH_ID = "coach.catch_defender_ft.streak2"
 
-# Side of the one-sided bound that matters for each simulation-bounded offensive test.
-_OFFENSE_SIDE = {"stage5.previous_make_vs_miss": "upper", "stage48.dribble_pull_up": "upper",
-                 "stage48.drive_to_shot": "lower"}
-
-
 def _load_bounds(bounds_dir: str | None) -> dict:
-    """test_id -> (estimate, one-sided 95% bound, side, unit, route), natural units, from output/upper_bounds."""
+    """test_id -> bounds on both sides, from output/upper_bounds.
+
+    Each value is a dict: estimate (natural units), lower / upper (one-sided 95% limits, natural
+    units), lower_model / upper_model (the same on the model scale used by Figure 2), unit and the
+    route behind each limit. Together the two limits are the bound pair: the smallest and largest
+    change the data still allow, each at one-sided 95%.
+    """
     out = {}
     if not bounds_dir or not os.path.isdir(bounds_dir):
         return out
@@ -125,29 +135,35 @@ def _load_bounds(bounds_dir: str | None) -> dict:
         p = os.path.join(bounds_dir, name)
         return pd.read_csv(p) if os.path.exists(p) else None
 
+    def entry(est, lo, hi, lo_m, hi_m, unit, route_lo, route_hi):
+        return dict(estimate=float(est), lower=float(lo), upper=float(hi), lower_model=float(lo_m),
+                    upper_model=float(hi_m), unit=unit, route_lower=route_lo, route_upper=route_hi)
+
     off = read("offense_simulation_bounds.csv")
     if off is not None:
         for r in off.itertuples():
-            side = _OFFENSE_SIDE.get(r.test, "upper")
-            b = r.ney_one_sided95_high if side == "upper" else r.ney_one_sided95_low
-            out[r.test] = (r.estimate, b, side, r.unit, "power-simulation inversion")
+            lo, hi = r.ney_one_sided95_low, r.ney_one_sided95_high
+            if str(r.test).startswith("stage5"):     # percentage points; model scale is a proportion
+                lo_m, hi_m = lo / 100.0, hi / 100.0
+            else:                                    # odds ratios; model scale is log odds
+                lo_m, hi_m = np.log(lo), np.log(hi)
+            route = "power-simulation inversion"
+            out[r.test] = entry(r.estimate, lo, hi, lo_m, hi_m, r.unit, route, route)
     for name in ("scenario_bounds.csv", "gravity_pass_bounds.csv"):
         d = read(name)
-        if d is None:
+        if d is None or "bound95_lower" not in d:
             continue
         for r in d.itertuples():
-            if pd.isna(r.neyman_bound_natural):
-                continue
-            side = "upper" if r.neyman_bound_natural >= r.estimate else "lower"
-            route = "power-simulation inversion" + ("" if r.neyman_status == "ok" else f" ({r.neyman_status})")
-            out[r.test] = (r.estimate, r.neyman_bound_natural, side, r.unit, route)
+            out[r.test] = entry(r.estimate, r.bound95_lower, r.bound95_upper, r.bound95_lower_model,
+                                r.bound95_upper_model, r.unit, r.bound_route_lower, r.bound_route_upper)
     coach = read("coach_bounds.csv")
     if coach is not None:
         c = coach[(coach.unit == "All games") & (coach.metric == "catch_defender_ft") & (coach.hot_rule == "streak2")]
         if not c.empty:
             c = c.iloc[0]
-            out[COACH_ID] = (c.estimate_bias_corrected, c.inv_one_sided95_low, "lower", "feet",
-                             "permutation test inversion")
+            route = "permutation test inversion"
+            out[COACH_ID] = entry(c.estimate_bias_corrected, c.inv_one_sided95_low, c.inv_one_sided95_high,
+                                  c.inv_one_sided95_low, c.inv_one_sided95_high, "feet", route, route)
     return out
 
 
@@ -156,8 +172,9 @@ def results_table(summary: pd.DataFrame, mde: pd.DataFrame, coach: dict | None =
     """One row per reported measure: the single source of numbers for both README figures.
 
     Model-scale columns (estimate, 95% null-based interval, null SD, 80% detectable size) come from the
-    power study's MDE tables; the one-sided 95% bound and the estimate in natural units come from
-    output/upper_bounds when it exists. Figure 2 plots model-scale values divided by the null SD.
+    power study's MDE tables; the bounds (lower and upper one-sided 95% limits, natural and model
+    scale) and the estimate in natural units come from output/upper_bounds when it exists. Figure 2
+    plots model-scale values divided by the null SD.
     """
     bounds = _load_bounds(bounds_dir)
     rows = []
@@ -203,10 +220,69 @@ def results_table(summary: pd.DataFrame, mde: pd.DataFrame, coach: dict | None =
     df = pd.DataFrame(rows)
     df.insert(3, "evidence", np.where(df.label.str.endswith("*"), "exploratory", "confirmatory"))
     df["label"] = df.label.str.rstrip("*")
-    for col, i in (("estimate_natural", 0), ("bound95_one_sided", 1), ("bound_side", 2), ("natural_unit", 3),
-                   ("bound_route", 4)):
-        df[col] = [bounds[t][i] if t in bounds else (np.nan if i < 2 else "") for t in df.test_id]
-    return df
+    numeric = {"estimate_natural": "estimate", "bound95_lower": "lower", "bound95_upper": "upper",
+               "bound95_lower_model": "lower_model", "bound95_upper_model": "upper_model"}
+    text = {"natural_unit": "unit", "bound_route_lower": "route_lower", "bound_route_upper": "route_upper"}
+    for col, key in {**numeric, **text}.items():
+        default = np.nan if col in numeric else ""
+        df[col] = [bounds[t][key] if t in bounds else default for t in df.test_id]
+    return add_distance_check(df, bounds_dir)
+
+
+DISTANCE_ADJ_LABEL = "shot distance held fixed"
+_SQ_ID = "E.p_primary.streak_low_z_vs_reference_no_streak"
+
+
+def add_distance_check(df: pd.DataFrame, bounds_dir: str | None) -> pd.DataFrame:
+    """Does the drop in shot quality come from longer shots? Rows and overlays for Figure 2.
+
+    From output/upper_bounds: the scenario-E shot-quality component refitted with shot distance
+    as a control (``shot_quality_distance.csv``) becomes an overlay on its row, and the test-inversion
+    results after 3+ makes (``shot_quality_distance_inversion.csv``) add two exploratory rows,
+    shot quality (overlay: distance-adjusted) and shot distance. These rows have no power study,
+    so no detectable-size band.
+    """
+    for col in ("adj_estimate_model", "adj_ci95_low_model", "adj_ci95_high_model"):
+        if col not in df:
+            df[col] = np.nan
+    if "adj_label" not in df:
+        df["adj_label"] = ""
+    if not bounds_dir:
+        return df
+    refit = os.path.join(bounds_dir, "shot_quality_distance.csv")
+    if os.path.exists(refit):
+        r = pd.read_csv(refit)
+        r = r[(r.component == _SQ_ID) & (r.controls == "distance")]
+        if not r.empty and (df.test_id == _SQ_ID).any():
+            r = r.iloc[0]
+            i = df.index[df.test_id == _SQ_ID][0]
+            df.loc[i, ["adj_estimate_model", "adj_ci95_low_model", "adj_ci95_high_model", "adj_label"]] = [
+                r.estimate_sd, r.ci95_low_sd, r.ci95_high_sd, DISTANCE_ADJ_LABEL]
+    inv_path = os.path.join(bounds_dir, "shot_quality_distance_inversion.csv")
+    if not os.path.exists(inv_path) or (df.test_id == "inversion.shot_quality.streak3").any():
+        return df
+    inv = pd.read_csv(inv_path).set_index(["measure", "hot_rule"])
+    rows = []
+    for measure, label, unit in (("shot_quality", "Shot quality after 3+ makes", "pp"),
+                                 ("shot_distance", "Shot distance after 3+ makes", "ft")):
+        r = inv.loc[(measure, "streak3")]
+        est, sd = float(r.estimate_bias_corrected), float(r.null_sd)
+        row = dict(test_id=f"inversion.{measure}.streak3", label=label, family="Shooter", evidence="exploratory",
+                   model_unit=unit, estimate_model=est, ci95_low_model=est - 1.96 * sd, ci95_high_model=est + 1.96 * sd,
+                   null_sd_model=sd, mde80_model=np.nan, mde80_reached=False, mde80_natural=np.nan,
+                   estimate_natural=est, natural_unit=unit,
+                   bound95_lower=float(r.inv_one_sided95_low), bound95_upper=float(r.inv_one_sided95_high),
+                   bound95_lower_model=float(r.inv_one_sided95_low), bound95_upper_model=float(r.inv_one_sided95_high),
+                   bound_route_lower="permutation test inversion", bound_route_upper="permutation test inversion",
+                   adj_estimate_model=np.nan, adj_ci95_low_model=np.nan, adj_ci95_high_model=np.nan, adj_label="")
+        if measure == "shot_quality":
+            a = inv.loc[("shot_quality_distance_adjusted", "streak3")]
+            a_est, a_sd = float(a.estimate_bias_corrected), float(a.null_sd)
+            row.update(adj_estimate_model=a_est, adj_ci95_low_model=a_est - 1.96 * a_sd,
+                       adj_ci95_high_model=a_est + 1.96 * a_sd, adj_label=DISTANCE_ADJ_LABEL)
+        rows.append(row)
+    at = int(df.index[df.test_id == _SQ_ID][0]) + 1 if (df.test_id == _SQ_ID).any() else len(df)
+    return pd.concat([df.iloc[:at], pd.DataFrame(rows), df.iloc[at:]], ignore_index=True)
 
 
 def estimates_vs_detectable(table: pd.DataFrame, out_path: str) -> str:
@@ -216,18 +292,36 @@ def estimates_vs_detectable(table: pd.DataFrame, out_path: str) -> str:
         z=table.estimate_model / table.null_sd_model, lo=table.ci95_low_model / table.null_sd_model,
         hi=table.ci95_high_model / table.null_sd_model,
         mde=np.where(table.mde80_reached, table.mde80_model / table.null_sd_model, XLIM),
-        reached=table.mde80_reached.astype(bool)))
+        has_mde=table.mde80_model.notna().to_numpy(),
+        a_z=table.get("adj_estimate_model", pd.Series(np.nan, index=table.index)) / table.null_sd_model,
+        a_lo=table.get("adj_ci95_low_model", pd.Series(np.nan, index=table.index)) / table.null_sd_model,
+        a_hi=table.get("adj_ci95_high_model", pd.Series(np.nan, index=table.index)) / table.null_sd_model,
+        reached=table.mde80_reached.astype(bool),
+        b_lo=table.get("bound95_lower_model", pd.Series(np.nan, index=table.index)) / table.null_sd_model,
+        b_hi=table.get("bound95_upper_model", pd.Series(np.nan, index=table.index)) / table.null_sd_model))
 
     fig, ax = plt.subplots(figsize=(7.6, 0.36 * len(df) + 1.3), dpi=200)
     yy = np.arange(len(df))[::-1]
     for y, r in zip(yy, df.itertuples()):
-        if r.reached:
+        if not r.has_mde:
+            pass  # not in the power study: no band
+        elif r.reached:
             ax.add_patch(plt.Rectangle((-r.mde, y - 0.32), 2 * r.mde, 0.64, color=BAND, lw=0))
         else:
             ax.add_patch(plt.Rectangle((-XLIM, y - 0.32), 2 * XLIM, 0.64, facecolor="white",
                                        edgecolor=BAND, hatch="////", lw=0))
         ax.plot([r.lo, r.hi], [y, y], color=INK if r.family == "Shooter" else BLUE, lw=1.4)
         ax.plot(r.z, y, "o", color=INK if r.family == "Shooter" else BLUE, ms=5)
+        if np.isfinite(r.a_z):  # same test with shot distance held fixed
+            ax.plot([r.a_lo, r.a_hi], [y - 0.22, y - 0.22], color=MUTED, lw=1.1, ls=(0, (2, 1.5)))
+            ax.plot(r.a_z, y - 0.22, "o", mfc="white", mec=INK, ms=5, mew=1.2)
+        for b, inside, edge in ((r.b_lo, "|", "<"), (r.b_hi, "|", ">")):
+            if not np.isfinite(b):
+                continue
+            if abs(b) <= XLIM:
+                ax.plot(b, y, marker=inside, color=RED, ms=9, mew=1.6)
+            else:  # beyond the axis: arrow at the edge
+                ax.plot(np.sign(b) * (XLIM - 0.12), y, marker=edge, color=RED, ms=5)
     ax.axvline(0, color=MUTED, lw=0.8)
     ax.set_yticks(yy)
     ax.set_yticklabels(df.label, fontsize=8.5)
@@ -237,10 +331,13 @@ def estimates_vs_detectable(table: pd.DataFrame, out_path: str) -> str:
                  x=0.02, ha="left", fontsize=11, color=INK)
     fig.text(0.02, 0.01, "Grey: smallest effect detected 80% of the time (Holm-adjusted within its family). "
                          "Hatched: never reached in the simulated range.\nBlue: defence; black: shooter or teammates. "
-                         "*Exploratory; unstarred rows are confirmatory. Every interval is the estimate \u00b11.96 null SD.", fontsize=7.5, color=MUTED,
+                         "*Exploratory; unstarred rows are confirmatory. Every interval is the estimate \u00b11.96 null SD.\n"
+                         "Red ticks: bounds, the smallest and largest true change the data allow (each one-sided 95%); "
+                         "arrow: beyond the axis.\nOpen circle, dashed: the same test with shot distance held fixed. "
+                         "No band: not in the power study.", fontsize=7.5, color=MUTED,
              ha="left", va="bottom")
     _style(ax)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.085, 1, 0.97))
     fig.savefig(out_path)
     plt.close(fig)
     return out_path

@@ -1,4 +1,4 @@
-"""Upper bounds for the scenario components and the gravity and pass gravity / pass tests.
+"""Bounds (lower and upper) for the scenario components and the gravity and pass tests.
 
 Three routes per test, all read from saved outputs (nothing is refit):
 
@@ -75,6 +75,34 @@ def neyman_bound(sims: pd.DataFrame, observed: float, sign: float) -> tuple[floa
     return float(e0 + (t0 - 0.05) / (t0 - t1) * (e1 - e0)), "ok"
 
 
+def two_sided_bounds(est: float, sd: float, rec: float, sign: float, neyman_model: float = np.nan,
+                     neyman_status: str = "") -> dict:
+    """One-sided 95% limits on both sides, model (planted) scale, with the route used for each.
+
+    The hypothesised side (``sign``) uses the power-simulation bound when there is one; the
+    simulations plant effects only in that direction, so the other side uses the 90% null-spread
+    limit divided by the mean recovery ratio. Components with no hypothesised direction, or no
+    recovery ratio, use the 90% null-spread limits as they are (the bias-corrected scale).
+    """
+    deatt = np.isfinite(rec) and rec > 0
+    scale = rec if deatt else 1.0
+    lo, hi = (est - Z90 * sd) / scale, (est + Z90 * sd) / scale
+    spread = "null spread, de-attenuated" if deatt else "null spread"
+    out = dict(lower=lo, upper=hi, route_lower=spread, route_upper=spread)
+    if sign and np.isfinite(neyman_model):
+        route = "power-simulation inversion" + ("" if neyman_status in ("", "ok") else f" ({neyman_status})")
+        side = "upper" if sign > 0 else "lower"
+        out[side], out[f"route_{side}"] = neyman_model, route
+    return out
+
+
+def _add_bounds(row: dict, bounds: dict, kind: str, factor: float) -> None:
+    row.update(bound95_lower_model=bounds["lower"], bound95_upper_model=bounds["upper"],
+               bound95_lower=float(to_natural(bounds["lower"], kind, factor)),
+               bound95_upper=float(to_natural(bounds["upper"], kind, factor)),
+               bound_route_lower=bounds["route_lower"], bound_route_upper=bounds["route_upper"])
+
+
 def scenario_bounds() -> pd.DataFrame:
     comp = pd.read_csv(os.path.join(RES, "scenarios", "component_estimates.csv"))
     comp = comp[comp["primary"].astype(str).str.lower() == "true"] if "primary" in comp else comp
@@ -111,6 +139,8 @@ def scenario_bounds() -> pd.DataFrame:
             row["neyman_bound_natural"] = to_natural(sign * b, kind, factor)
             row["neyman_status"] = status
             row["mde_unadjusted_natural"] = mde["mde_unadjusted_80_natural"].get(cid, np.nan)
+        _add_bounds(row, two_sided_bounds(est, sd, rec, sign, row.get("neyman_bound_model", np.nan),
+                                          row.get("neyman_status", "")), kind, factor)
         out.append(row)
     return pd.DataFrame(out)
 
@@ -143,6 +173,7 @@ def gravity_pass_bounds() -> pd.DataFrame:
         row.update(direction="increase" if sign > 0 else "decrease", neyman_bound_model=sign * b,
                    neyman_bound_natural=to_natural(sign * b, kind, factor), neyman_status=status,
                    mde_unadjusted_natural=to_natural(sign * float(r["mde_unadjusted_80_model"]), kind, factor))
+        _add_bounds(row, two_sided_bounds(est, sd, rec, sign, sign * b, status), kind, factor)
         out.append(row)
     return pd.DataFrame(out)
 
